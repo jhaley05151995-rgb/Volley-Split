@@ -683,22 +683,6 @@
     </div>
   </div>
 
-  <!-- Live Rec Teams Share Modal -->
-  <div id="shareTeamsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="sp-card rounded-2xl w-full max-w-sm p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-athletic text-2xl font-black uppercase text-[#fbbf24]">Share Live Rec Teams</h3>
-        <button id="closeShareTeamsBtn" type="button" class="text-slate-400 text-xl px-2">✕</button>
-      </div>
-      <p class="text-xs text-slate-300">Read-only live link locked to Rec Teams. <strong class="text-[#ff6b00]">Ratings &amp; averages are hidden, and swaps update live.</strong></p>
-      <textarea id="shareTeamsLinkBox" rows="3" readonly class="w-full rounded-xl bg-[#07090e] border border-[#262f45] px-3 py-2 text-[11px] text-slate-300 font-mono"></textarea>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="copyShareTeamsLinkBtn" type="button" class="py-2.5 rounded-xl btn-orange text-xs uppercase font-extrabold">Copy Link</button>
-        <button id="previewReadOnlyTeamsBtn" type="button" class="py-2.5 rounded-xl btn-ghost text-xs font-bold text-[#fbbf24]">Preview</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Player Add/Edit Modal (Admin-Only Photo Upload / URL) -->
   <div id="playerModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="sp-card rounded-2xl w-full max-w-sm p-4 space-y-3">
@@ -1565,4 +1549,17 @@
 
       function buildMatchNextUpHtml(match, phase) {
         if (phase === 'qualifier') {
-          var nextA = match.teamA ? getNextQualifierMatchForTeam(match.teamA, match.id) : n
+          var nextA = match.teamA ? getNextQualifierMatchForTeam(match.teamA, match.id) : null;
+          var nextB = match.teamB ? getNextQualifierMatchForTeam(match.teamB, match.id) : null;
+          var lineA = nextA ? (nextA.label + ' vs ' + getTeamDisplay(nextA.teamA === match.teamA ? nextA.teamB : nextA.teamA)) : 'Qualifier Complete';
+          var lineB = nextB ? (nextB.label + ' vs ' + getTeamDisplay(nextB.teamA === match.teamB ? nextB.teamB : nextB.teamA)) : 'Qualifier Complete';
+          return '<div class="rounded-lg bg-[#07090e]/80 border border-[#262f45] px-2.5 py-1.5 text-[10px] space-y-0.5">' +
+            '<div class="font-black uppercase text-[#fbbf24]">Next Up</div>' +
+            '<div class="text-slate-300 truncate"><span class="font-bold text-white">' + esc(getTeamDisplay(match.teamA)) + ':</span> ' + esc(lineA) + '</div>' +
+            '<div class="text-slate-300 truncate"><span class="font-bold text-white">' + esc(getTeamDisplay(match.teamB)) + ':</span> ' + esc(lineB) + '</div>' +
+          '</div>';
+        }
+        var winText = getNextOpponentText(match, 'win');
+        var loseText = getNextOpponentText(match, 'loss');
+        var wName = match.winnerId ? getTeamDisplay(match.winnerId) : 'Winner';
+        var lId = match.winnerId ? (match.winnerId === match.teamA ?
