@@ -106,7 +106,6 @@
         <span id="sharedBadgeLabel" class="font-athletic font-black text-sm uppercase px-2 py-0.5 bg-[#07090e] text-[#fbbf24] rounded">LIVE ROOM</span>
         <span id="shareCountdownText" class="text-xs font-extrabold truncate">Real-Time Sync Active</span>
       </div>
-      <button id="exitTeamViewBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#07090e] text-white text-xs font-bold">Exit View</button>
     </div>
   </div>
 
@@ -666,10 +665,20 @@
         <div id="modalShareCountdown" class="text-slate-400">Calculating...</div>
       </div>
       <textarea id="shareLinkBox" rows="3" readonly class="w-full rounded-xl bg-[#07090e] border border-[#262f45] px-3 py-2 text-[11px] text-slate-300 font-mono"></textarea>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="copyShareLinkBtn" type="button" class="py-2.5 rounded-xl btn-orange text-xs uppercase font-extrabold">Copy Link</button>
-        <button id="previewTeamViewBtn" type="button" class="py-2.5 rounded-xl btn-ghost text-xs font-bold text-[#fbbf24]">Preview View</button>
+      <button id="copyShareLinkBtn" type="button" class="w-full py-2.5 rounded-xl btn-orange text-xs uppercase font-extrabold">Copy Live Room Link</button>
+    </div>
+  </div>
+
+  <!-- Live Rec Teams Share Modal -->
+  <div id="shareTeamsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="sp-card rounded-2xl w-full max-w-sm p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-athletic text-2xl font-black uppercase text-[#fbbf24]">Share Live Rec Teams</h3>
+        <button id="closeShareTeamsBtn" type="button" class="text-slate-400 text-xl px-2">✕</button>
       </div>
+      <p class="text-xs text-slate-300">Read-only live link locked to Rec Teams. <strong class="text-[#ff6b00]">Ratings &amp; averages are hidden, and swaps update live.</strong></p>
+      <textarea id="shareTeamsLinkBox" rows="3" readonly class="w-full rounded-xl bg-[#07090e] border border-[#262f45] px-3 py-2 text-[11px] text-slate-300 font-mono"></textarea>
+      <button id="copyShareTeamsLinkBtn" type="button" class="w-full py-2.5 rounded-xl btn-orange text-xs uppercase font-extrabold">Copy Live Rec Link</button>
     </div>
   </div>
 
@@ -1127,7 +1136,11 @@
 
       function applyBottomNavAccess() {
         var grid = $('bottomNavGrid');
+        var nav = $('bottomNav');
         var allowed = tourneyShareLocked ? { tournament: true } : (recShareLocked ? { teams: true } : null);
+        if (nav) {
+          nav.classList.toggle('hidden', !!(tourneyShareLocked || recShareLocked));
+        }
         if (grid) {
           grid.classList.toggle('grid-cols-1', !!(recShareLocked || tourneyShareLocked));
           grid.classList.toggle('grid-cols-4', !tourneyShareLocked && !recShareLocked);
@@ -2197,11 +2210,6 @@
         });
         $('closeShareTeamsBtn').addEventListener('click', function () { closeModal('shareTeamsModal'); });
         $('copyShareTeamsLinkBtn').addEventListener('click', function () { copyText($('shareTeamsLinkBox').value, 'Live Rec Teams Link copied!'); });
-        $('previewReadOnlyTeamsBtn').addEventListener('click', function () {
-          closeModal('shareTeamsModal'); recShareLocked = true; applyBottomNavAccess();
-          $('sharedBadgeLabel').textContent = 'LIVE REC'; $('sharedBanner').classList.remove('hidden');
-          switchTab('teams'); updateCountdown();
-        });
         $('sendToQualifierBtn').addEventListener('click', function () {
           if (!state.teams.length) { showToast('Generate teams first!'); return; }
           state.teams.forEach(function (t) { addTeamToPool({ id: t.id, name: t.name, rating: Math.round(getTeamAvg(t) * 10), color: t.color, logo: t.logo || '' }); });
@@ -2281,16 +2289,6 @@
         });
         $('closeShareBtn').addEventListener('click', function () { closeModal('shareModal'); });
         $('copyShareLinkBtn').addEventListener('click', function () { copyText($('shareLinkBox').value, 'Live Room Link copied!'); });
-        $('previewTeamViewBtn').addEventListener('click', function () {
-          closeModal('shareModal'); tourneyShareLocked = true; applyBottomNavAccess();
-          $('sharedBadgeLabel').textContent = 'LIVE ROOM'; $('sharedBanner').classList.remove('hidden');
-          switchTab('tournament'); updateCountdown();
-        });
-        $('exitTeamViewBtn').addEventListener('click', function () {
-          tourneyShareLocked = false; recShareLocked = false;
-          applyBottomNavAccess(); $('sharedBanner').classList.add('hidden');
-          renderAll();
-        });
         $('dismissExpiredBtn').addEventListener('click', function () { $('expiredScreen').classList.add('hidden'); });
 
         // Score Modal
@@ -2419,70 +2417,11 @@
 
         setInterval(updateCountdown, 30000);
         checkUrlOnLoad();
-        window.addEventListener('setpoint:firebase-ready', function () {
-  initBuiltInFirebase();
-  if (activeRoomId) {
-    subscribeToRoom(activeRoomId);
-  }
-});
-
       }
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
       else init();
     })();
   </script>
-  <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-  import {
-    getFirestore,
-    doc,
-    setDoc,
-    getDoc,
-    onSnapshot
-  } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyDbnPYxwhIY1EGrlCTLkavIfBHDjuwqb7A",
-    authDomain: "volley-split.firebaseapp.com",
-    projectId: "volley-split",
-    storageBucket: "volley-split.firebasestorage.app",
-    messagingSenderId: "640590852013",
-    appId: "1:640590852013:web:f4ac869af9ed12478bbb24",
-    measurementId: "G-212E9HS1P0"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-
-  window.__firebase_db = {
-    collection: (c1) => ({
-      doc: (d1) => ({
-        collection: (c2) => ({
-          doc: (d2) => ({
-            collection: (c3) => ({
-              doc: (d3) => {
-                const ref = doc(db, c1, d1, c2, d2, c3, d3);
-                return {
-                  set: (data) => setDoc(ref, data),
-                  get: () => getDoc(ref),
-                  onSnapshot: (cb, errCb) =>
-                    onSnapshot(
-                      ref,
-                      (snap) => cb({ exists: snap.exists(), data: () => snap.data() }),
-                      errCb
-                    )
-                };
-              }
-            })
-          })
-        })
-      })
-    })
-  };
-
-  window.dispatchEvent(new Event("setpoint:firebase-ready"));
-</script>
-
 </body>
 </html>
