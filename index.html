@@ -2068,5 +2068,57 @@
       window.__setpointAttachFirebase();
     }
   </script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import {
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc,
+    onSnapshot
+  } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDbnPYxwhIY1EGrlCTLkavIfBHDjuwqb7A",
+    authDomain: "volley-split.firebaseapp.com",
+    projectId: "volley-split",
+    storageBucket: "volley-split.firebasestorage.app",
+    messagingSenderId: "640590852013",
+    appId: "1:640590852013:web:f4ac869af9ed12478bbb24",
+    measurementId: "G-212E9HS1P0"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  window.__firebase_db = {
+    collection: (c1) => ({
+      doc: (d1) => ({
+        collection: (c2) => ({
+          doc: (d2) => ({
+            collection: (c3) => ({
+              doc: (d3) => {
+                const ref = doc(db, c1, d1, c2, d2, c3, d3);
+                return {
+                  set: (data) => setDoc(ref, data),
+                  get: () => getDoc(ref),
+                  onSnapshot: (cb, errCb) =>
+                    onSnapshot(
+                      ref,
+                      (snap) => cb({ exists: snap.exists(), data: () => snap.data() }),
+                      errCb
+                    )
+                };
+              }
+            })
+          })
+        })
+      })
+    })
+  };
+
+  window.dispatchEvent(new Event("setpoint-firebase-ready"));
+</script>
+
 </body>
 </html>
