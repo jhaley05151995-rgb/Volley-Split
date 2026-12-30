@@ -1914,10 +1914,11 @@
           var mineA = myTeamId && m.teamA === myTeamId;
           var mineB = myTeamId && m.teamB === myTeamId;
           var isMine = mineA || mineB;
-          var nA = getTeamDisplay(m.teamA).slice(0, 14) + recLabel(m.teamA);
-          var nB = getTeamDisplay(m.teamB).slice(0, 14) + recLabel(m.teamB);
-          var sA = m.scoreA !== null ? String(m.scoreA) : '-';
-          var sB = m.scoreB !== null ? String(m.scoreB) : '-';
+          var hasScore = m.status === 'done' || m.status === 'inprogress' || (m.scoreA !== null && m.scoreA !== undefined) || (m.scoreB !== null && m.scoreB !== undefined);
+          var nA = m.teamA ? (getTeamDisplay(m.teamA).slice(0, 14) + recLabel(m.teamA)) : '';
+          var nB = m.teamB ? (getTeamDisplay(m.teamB).slice(0, 14) + recLabel(m.teamB)) : '';
+          var sA = hasScore && m.scoreA !== null && m.scoreA !== undefined ? String(m.scoreA) : '';
+          var sB = hasScore && m.scoreB !== null && m.scoreB !== undefined ? String(m.scoreB) : '';
           var fillA = mineA ? '#38bdf8' : (m.winnerId === m.teamA ? '#34d399' : '#f3f4f6');
           var fillB = mineB ? '#38bdf8' : (m.winnerId === m.teamB ? '#34d399' : '#f3f4f6');
           var cls = isMine ? ' class="ltr-box-mine"' : '';
@@ -1933,9 +1934,9 @@
             '</g>';
         });
 
-        var champId = finalMatch && finalMatch.winnerId ? finalMatch.winnerId : null;
+        var champId = finalMatch && finalMatch.status === 'done' && finalMatch.winnerId ? finalMatch.winnerId : null;
         var champMine = champId && champId === myTeamId;
-        var champLabel = champId ? (getTeamDisplay(champId).slice(0, 14) + recLabel(champId)) : 'TBD';
+        var champLabel = champId ? (getTeamDisplay(champId).slice(0, 14) + recLabel(champId)) : '';
         svgNodes +=
           '<g>' +
             '<rect x="' + champX + '" y="' + champY + '" width="' + boxW + '" height="' + boxH + '" rx="10" fill="#171d2c" stroke="' + (champMine ? '#38bdf8' : '#fbbf24') + '" stroke-width="2.2"' + (champMine ? ' class="ltr-box-mine"' : '') + '/>' +
