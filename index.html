@@ -621,39 +621,39 @@
       </div>
 
       <!-- Visual Standings Sub-Tab -->
-      <div id="visualStandingsWrap" class="hidden space-y-3">
-        <div id="visualKpiStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-        <div id="visualPodiumCard" class="sp-card rounded-2xl p-3.5"></div>
+      <div id="visualStandingsWrap" class="hidden space-y-2.5">
+        <div id="visualKpiStrip" class="grid grid-cols-4 gap-1.5"></div>
+        <div id="visualPodiumCard" class="sp-card rounded-2xl p-3"></div>
 
-        <div class="sp-card rounded-2xl p-3.5 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-athletic text-xl font-black uppercase text-[#ff6b00]">Bracket Tree (Left → Right)</h3>
-            <span class="text-[10px] font-bold text-slate-400">Unplayed future slots stay blank</span>
+        <div class="sp-card rounded-2xl p-3 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <h3 class="font-athletic text-lg font-black uppercase text-[#ff6b00] leading-none">Bracket Tree</h3>
+            <span class="text-[10px] font-bold text-slate-400">Left → Right • Future slots blank</span>
           </div>
           <div id="bracketsTreeView" class="ltr-bracket-scroll"></div>
         </div>
 
-        <div class="sp-card rounded-2xl p-3.5 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-athletic text-xl font-black uppercase text-[#fbbf24]">Qualifier Games</h3>
+        <div class="sp-card rounded-2xl p-3 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <h3 class="font-athletic text-lg font-black uppercase text-[#fbbf24] leading-none">Qualifier Games</h3>
             <span id="visualQualifierGamesCount" class="text-[10px] font-bold text-slate-400">0 games</span>
           </div>
-          <div id="visualQualifierGamesArea" class="space-y-1.5"></div>
+          <div id="visualQualifierGamesArea" class="space-y-1"></div>
         </div>
 
-        <div class="sp-card rounded-2xl p-3.5 space-y-2.5">
-          <h3 class="font-athletic text-xl font-black uppercase text-[#fbbf24]">Qualification &amp; Progress Bars</h3>
-          <div id="visualBarsArea" class="space-y-2.5"></div>
+        <div class="sp-card rounded-2xl p-3 space-y-2">
+          <h3 class="font-athletic text-lg font-black uppercase text-[#fbbf24] leading-none">Qualification &amp; Progress</h3>
+          <div id="visualBarsArea" class="space-y-1.5"></div>
         </div>
 
-        <div id="visualOnDeckWrap" class="hidden sp-card rounded-2xl p-3.5 space-y-2">
-          <h3 class="font-athletic text-lg font-black uppercase text-[#fbbf24]">⚡ Up Next On Court</h3>
-          <div id="visualOnDeckList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <div id="visualOnDeckWrap" class="hidden sp-card rounded-2xl p-3 space-y-1.5">
+          <h3 class="font-athletic text-base font-black uppercase text-[#fbbf24] leading-none">⚡ On Deck</h3>
+          <div id="visualOnDeckList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
         </div>
 
-        <div class="sp-card rounded-2xl p-3.5 space-y-2.5">
-          <h3 class="font-athletic text-xl font-black uppercase text-[#ff6b00]">Team Match Journey</h3>
-          <div id="visualJourneyArea" class="space-y-2"></div>
+        <div class="sp-card rounded-2xl p-3 space-y-1.5">
+          <h3 class="font-athletic text-lg font-black uppercase text-[#ff6b00] leading-none">Team Match Journey</h3>
+          <div id="visualJourneyArea" class="space-y-1"></div>
         </div>
       </div>
     </section>
@@ -1023,11 +1023,13 @@
 
       var STORAGE_KEY = 'setpoint_roster51_v1';
       var MY_TEAM_KEY = 'setpoint_roster51_my_team_id';
+      var ACTIVE_ROOM_KEY = 'setpoint_roster51_active_room_id';
       var appId = typeof __app_id !== 'undefined' ? __app_id : 'setpoint-roster';
 
       var cloudDb = null;
       var activeRoomId = null;
       var roomUnsub = null;
+      var isApplyingRemote = false;
 
       function $(id) { return document.getElementById(id); }
 
@@ -1049,6 +1051,14 @@
         try {
           if (typeof window.__firebase_db !== 'undefined' && window.__firebase_db) cloudDb = window.__firebase_db;
           else if (typeof window.firebase !== 'undefined' && window.firebase.firestore) cloudDb = window.firebase.firestore();
+        } catch (e) {}
+      }
+
+      function persistActiveRoomId(roomId) {
+        activeRoomId = roomId || null;
+        try {
+          if (activeRoomId) localStorage.setItem(ACTIVE_ROOM_KEY, activeRoomId);
+          else localStorage.removeItem(ACTIVE_ROOM_KEY);
         } catch (e) {}
       }
 
@@ -1215,35 +1225,6 @@
         if (forceFlash || isNewMatch) {
           triggerMyTeamFlash();
         }
-      }
-
-      function applyIncomingRoomData(data) {
-        if (!data) return;
-        if (data.expiresAt && Date.now() > data.expiresAt) {
-          $('expiredScreen').classList.remove('hidden');
-          return;
-        }
-        if (Array.isArray(data.teams)) state.teams = data.teams;
-        if (Array.isArray(data.dbTeams)) state.dbTeams = data.dbTeams;
-        if (Array.isArray(data.tourneyPool)) state.tourneyPool = data.tourneyPool;
-        if (data.tournament) state.tournament = Object.assign(state.tournament, data.tournament);
-        if (Array.isArray(data.playersMeta) && data.playersMeta.length) {
-          data.playersMeta.forEach(function (pm) {
-            var existing = state.players.find(function (p) { return p.id === pm.id; });
-            if (existing) {
-              existing.name = pm.name; existing.gender = pm.gender; existing.pos = pm.pos;
-              if (pm.photo) existing.photo = pm.photo;
-            } else {
-              state.players.push({ id: pm.id, name: pm.name, gender: pm.gender, pos: pm.pos, rating: 5, photo: pm.photo || '' });
-            }
-          });
-        }
-        shareExpiryTs = data.expiresAt || getMidnightTs();
-        updateCountdown();
-        renderAll();
-        var shouldForce = !hasCheckedInitialFlash;
-        hasCheckedInitialFlash = true;
-        checkMyTeamNewMatchAndFlash(shouldForce);
       }
 
       function subscribeToRoom(roomId) {
@@ -1489,7 +1470,7 @@
 
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-        if (activeRoomId) {
+        if (!isApplyingRemote && activeRoomId) {
           saveRoomToCloud(activeRoomId, {
             expiresAt: shareExpiryTs || getMidnightTs(),
             teams: state.teams,
@@ -1503,6 +1484,8 @@
         try {
           var mt = localStorage.getItem(MY_TEAM_KEY);
           if (mt) myTeamId = mt;
+          var savedRoom = localStorage.getItem(ACTIVE_ROOM_KEY);
+          if (savedRoom) activeRoomId = savedRoom;
           var raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return;
           var p = JSON.parse(raw);
@@ -1526,21 +1509,27 @@
           $('expiredScreen').classList.remove('hidden');
           return;
         }
-        if (Array.isArray(data.teams)) state.teams = data.teams;
-        if (Array.isArray(data.dbTeams)) state.dbTeams = data.dbTeams;
-        if (Array.isArray(data.tourneyPool)) state.tourneyPool = data.tourneyPool;
-        if (data.tournament) state.tournament = Object.assign(state.tournament, data.tournament);
-        if (Array.isArray(data.playersMeta) && data.playersMeta.length) {
-          data.playersMeta.forEach(function (pm) {
-            var normPos = formatPos(pm.pos);
-            var existing = state.players.find(function (p) { return p.id === pm.id; });
-            if (existing) {
-              existing.name = pm.name; existing.gender = pm.gender; existing.pos = normPos;
-              if (pm.photo) existing.photo = pm.photo;
-            } else {
-              state.players.push({ id: pm.id, name: pm.name, gender: pm.gender, pos: normPos, rating: 5, photo: pm.photo || '' });
-            }
-          });
+        isApplyingRemote = true;
+        try {
+          if (Array.isArray(data.teams)) state.teams = data.teams;
+          if (Array.isArray(data.dbTeams)) state.dbTeams = data.dbTeams;
+          if (Array.isArray(data.tourneyPool)) state.tourneyPool = data.tourneyPool;
+          if (data.tournament) state.tournament = Object.assign(state.tournament, data.tournament);
+          if (Array.isArray(data.playersMeta) && data.playersMeta.length) {
+            data.playersMeta.forEach(function (pm) {
+              var normPos = formatPos(pm.pos);
+              var existing = state.players.find(function (p) { return p.id === pm.id; });
+              if (existing) {
+                existing.name = pm.name; existing.gender = pm.gender; existing.pos = normPos;
+                if (pm.photo) existing.photo = pm.photo;
+              } else {
+                state.players.push({ id: pm.id, name: pm.name, gender: pm.gender, pos: normPos, rating: 5, photo: pm.photo || '' });
+              }
+            });
+          }
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        } finally {
+          isApplyingRemote = false;
         }
         shareExpiryTs = data.expiresAt || getMidnightTs();
         updateCountdown();
@@ -2456,26 +2445,27 @@
         var bms = state.tournament.bracketMatches || [];
         var qDone = qms.filter(function (m) { return m.status === 'done'; }).length;
         var bDone = bms.filter(function (m) { return m.status === 'done'; }).length;
+        var phaseLabel = state.tournament.phase === 'brackets' ? 'Bracket' : 'Qualifier';
 
         $('visualKpiStrip').innerHTML =
-          '<div class="sp-card rounded-xl p-2.5 text-center"><div class="text-[10px] font-bold text-slate-400 uppercase">Teams</div><div class="font-athletic text-2xl font-black text-white">' + state.tourneyPool.length + '</div></div>' +
-          '<div class="sp-card rounded-xl p-2.5 text-center"><div class="text-[10px] font-bold text-slate-400 uppercase">Qualifiers</div><div class="font-athletic text-2xl font-black text-[#fbbf24]">' + qDone + '/' + qms.length + '</div></div>' +
-          '<div class="sp-card rounded-xl p-2.5 text-center"><div class="text-[10px] font-bold text-slate-400 uppercase">Bracket</div><div class="font-athletic text-2xl font-black text-[#ff6b00]">' + bDone + '/' + bms.length + '</div></div>' +
-          '<div class="sp-card rounded-xl p-2.5 text-center"><div class="text-[10px] font-bold text-slate-400 uppercase">Courts</div><div class="font-athletic text-2xl font-black text-[#38bdf8]">' + getCourtCount() + '</div></div>';
+          '<div class="sp-card rounded-xl p-2 text-center"><div class="text-[9px] font-bold text-slate-400 uppercase">Teams</div><div class="font-athletic text-xl font-black text-white leading-tight">' + state.tourneyPool.length + '</div></div>' +
+          '<div class="sp-card rounded-xl p-2 text-center"><div class="text-[9px] font-bold text-slate-400 uppercase">Qualifiers</div><div class="font-athletic text-xl font-black text-[#fbbf24] leading-tight">' + qDone + '/' + qms.length + '</div></div>' +
+          '<div class="sp-card rounded-xl p-2 text-center"><div class="text-[9px] font-bold text-slate-400 uppercase">Bracket</div><div class="font-athletic text-xl font-black text-[#ff6b00] leading-tight">' + bDone + '/' + bms.length + '</div></div>' +
+          '<div class="sp-card rounded-xl p-2 text-center"><div class="text-[9px] font-bold text-slate-400 uppercase">Phase</div><div class="font-athletic text-lg font-black text-[#38bdf8] uppercase leading-tight">' + phaseLabel + '</div></div>';
 
         var top3 = standings.filter(function (r) { return !r.noShow; }).slice(0, 3);
         if (!top3.length) {
-          $('visualPodiumCard').innerHTML = '<div class="text-xs text-slate-400 text-center py-2">Add teams and enter scores to populate the podium.</div>';
+          $('visualPodiumCard').innerHTML = '<div class="text-xs text-slate-400 text-center py-1.5">Add teams and enter scores to populate the podium.</div>';
         } else {
           $('visualPodiumCard').innerHTML =
-            '<h3 class="font-athletic text-xl font-black uppercase text-[#fbbf24] mb-2">Top Standings Podium</h3>' +
-            '<div class="grid grid-cols-3 gap-2 text-center">' +
+            '<h3 class="font-athletic text-lg font-black uppercase text-[#fbbf24] mb-1.5 leading-none">Top 3 Podium</h3>' +
+            '<div class="grid grid-cols-3 gap-1.5 text-center">' +
               top3.map(function (r, i) {
                 var isMine = r.id === myTeamId;
                 var medal = i === 0 ? '🥇' : (i === 1 ? '🥈' : '🥉');
-                return '<div class="bg-[#07090e] border border-[#262f45] rounded-xl p-2.5 ' + (isMine ? 'my-team-card' : '') + '">' +
-                  '<div class="text-lg">' + medal + '</div>' +
-                  '<div class="font-extrabold text-xs ' + (isMine ? 'text-[#7dd3fc]' : 'text-white') + ' truncate mt-0.5">' + esc(r.name) + '</div>' +
+                return '<div class="bg-[#07090e] border border-[#262f45] rounded-xl p-2 ' + (isMine ? 'my-team-card' : '') + '">' +
+                  '<div class="text-base leading-none">' + medal + '</div>' +
+                  '<div class="font-extrabold text-[11px] ' + (isMine ? 'text-[#7dd3fc]' : 'text-white') + ' truncate mt-1">' + esc(r.name) + '</div>' +
                   '<div class="text-[10px] font-bold text-[#fbbf24]">' + r.wins + '-' + r.losses + ' (' + (r.diff >= 0 ? '+' : '') + r.diff + ')</div>' +
                 '</div>';
               }).join('') +
@@ -2492,30 +2482,27 @@
             var mineA = myTeamId && m.teamA === myTeamId;
             var mineB = myTeamId && m.teamB === myTeamId;
             var isMine = mineA || mineB;
-            var elimA = isTeamEliminated(m.teamA);
-            var elimB = isTeamEliminated(m.teamB);
-            var elimBadge = '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/50 text-rose-300 text-[8px] font-black uppercase">ELIMINATED</span>';
-            var statusLbl = m.status === 'done' ? 'Done' : (m.status === 'inprogress' ? 'In Progress' : 'Upcoming');
+            var statusLbl = m.status === 'done' ? 'Done' : (m.status === 'inprogress' ? 'Live' : 'Up Next');
             var statusCls = m.status === 'done' ? 'bg-emerald-500/20 text-emerald-300' : (m.status === 'inprogress' ? 'bg-[#ff6b00] text-[#07090e]' : 'bg-[#07090e] text-[#fbbf24] border border-[#2d3752]');
-            var courtBadge = '<span class="px-1.5 py-0.5 rounded bg-[#38bdf8]/15 border border-[#38bdf8]/50 text-[#7dd3fc] text-[9px] font-black uppercase">CT ' + (Number(m.court) || 1) + '</span>';
+            var courtBadge = '<span class="px-1.5 py-0.5 rounded bg-[#38bdf8]/15 border border-[#38bdf8]/50 text-[#7dd3fc] text-[9px] font-black uppercase">COURT ' + (Number(m.court) || 1) + '</span>';
             var sA = m.scoreA !== null && m.scoreA !== undefined ? m.scoreA : '-';
             var sB = m.scoreB !== null && m.scoreB !== undefined ? m.scoreB : '-';
-            return '<div class="flex items-center justify-between gap-2 bg-[#07090e] border border-[#262f45] rounded-xl px-2.5 py-2 text-xs ' + (isMine ? 'my-team-row' : '') + '">' +
+            return '<div class="flex items-center justify-between gap-2 bg-[#07090e] border border-[#262f45] rounded-xl px-2.5 py-1.5 text-[11px] ' + (isMine ? 'my-team-row' : '') + '">' +
               '<div class="min-w-0 flex-1">' +
-                '<div class="flex items-center gap-1.5 flex-wrap">' +
-                  '<span class="text-[10px] font-black uppercase text-[#fbbf24]">' + esc(m.label) + '</span>' +
+                '<div class="flex items-center gap-1 flex-wrap">' +
                   courtBadge +
                   '<span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase ' + statusCls + '">' + statusLbl + '</span>' +
+                  '<span class="text-[10px] font-bold text-slate-400 truncate">' + esc(m.label) + '</span>' +
                 '</div>' +
                 '<div class="mt-0.5 truncate">' +
-                  '<span class="' + (mineA ? 'text-[#38bdf8] font-black' : (m.winnerId === m.teamA ? 'text-emerald-300 font-bold' : 'text-white font-bold')) + '">' + esc(getTeamDisplay(m.teamA)) + '</span>' + (elimA ? elimBadge : '') +
+                  '<span class="' + (mineA ? 'text-[#38bdf8] font-black' : (m.winnerId === m.teamA ? 'text-emerald-300 font-bold' : 'text-white font-bold')) + '">' + esc(getTeamDisplay(m.teamA)) + '</span>' +
                   '<span class="text-slate-500 mx-1">vs</span>' +
-                  '<span class="' + (mineB ? 'text-[#38bdf8] font-black' : (m.winnerId === m.teamB ? 'text-emerald-300 font-bold' : 'text-white font-bold')) + '">' + esc(getTeamDisplay(m.teamB)) + '</span>' + (elimB ? elimBadge : '') +
+                  '<span class="' + (mineB ? 'text-[#38bdf8] font-black' : (m.winnerId === m.teamB ? 'text-emerald-300 font-bold' : 'text-white font-bold')) + '">' + esc(getTeamDisplay(m.teamB)) + '</span>' +
                 '</div>' +
               '</div>' +
-              '<div class="px-2 py-1 rounded-lg bg-[#111520] border border-[#262f45] font-athletic text-base font-black text-[#fbbf24] shrink-0">' + sA + ' : ' + sB + '</div>' +
+              '<div class="px-2 py-0.5 rounded-lg bg-[#111520] border border-[#262f45] font-athletic text-base font-black text-[#fbbf24] shrink-0">' + sA + ' : ' + sB + '</div>' +
             '</div>';
-          }).join('') : '<div class="text-xs text-slate-400 text-center py-2">No qualifier games scheduled yet.</div>';
+          }).join('') : '<div class="text-xs text-slate-400 text-center py-1.5">No qualifier games scheduled yet.</div>';
         }
 
         var maxW = Math.max(1, Math.max.apply(null, standings.map(function (r) { return r.wins; }).concat([1])));
@@ -2523,20 +2510,20 @@
           var pct = Math.round((r.wins / maxW) * 100);
           var isMine = r.id === myTeamId;
           var stBadge = r.status === 'QUALIFIED'
-            ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[9px] font-black uppercase">QUALIFIED</span>'
+            ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[8px] font-black uppercase">QUALIFIED</span>'
             : (r.status === 'ELIMINATED'
-              ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/50 text-rose-300 text-[9px] font-black uppercase">ELIMINATED</span>'
+              ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/50 text-rose-300 text-[8px] font-black uppercase">ELIMINATED</span>'
               : (r.status === 'WILL BE ELIMINATED'
-                ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/50 text-amber-300 text-[9px] font-black uppercase">WILL BE ELIMINATED</span>'
+                ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/50 text-amber-300 text-[8px] font-black uppercase">WILL BE ELIMINATED</span>'
                 : (r.status === 'ACTIVE'
-                  ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[9px] font-black uppercase">ACTIVE</span>'
-                  : '')));
-          return '<div class="space-y-1 p-1.5 rounded-lg ' + (isMine ? 'my-team-row' : '') + '">' +
-            '<div class="flex items-center justify-between text-xs font-bold gap-2">' +
+                  ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[8px] font-black uppercase">ACTIVE</span>'
+                  : '<span class="ml-1 px-1.5 py-0.5 rounded bg-slate-700/40 text-slate-300 text-[8px] font-black uppercase">NO-SHOW</span>')));
+          return '<div class="space-y-0.5 px-2 py-1 rounded-lg bg-[#07090e]/60 ' + (isMine ? 'my-team-row' : '') + '">' +
+            '<div class="flex items-center justify-between text-[11px] font-bold gap-2">' +
               '<span class="' + (isMine ? 'text-[#7dd3fc] font-black' : 'text-white') + ' truncate">' + esc(r.name) + (isMine ? ' <span class="my-team-badge">MY TEAM</span>' : '') + stBadge + '</span>' +
-              '<span class="text-[#fbbf24] shrink-0">' + r.wins + 'W-' + r.losses + 'L • ' + (r.diff >= 0 ? '+' : '') + r.diff + '</span>' +
+              '<span class="text-[#fbbf24] shrink-0 text-[10px]">' + r.wins + '-' + r.losses + ' (' + (r.diff >= 0 ? '+' : '') + r.diff + ')</span>' +
             '</div>' +
-            '<div class="w-full h-2 rounded-full bg-[#07090e] border border-[#262f45] overflow-hidden">' +
+            '<div class="w-full h-1.5 rounded-full bg-[#07090e] border border-[#262f45] overflow-hidden">' +
               '<div class="h-full ' + (r.status === 'QUALIFIED' || r.status === 'ACTIVE' ? 'bg-gradient-to-r from-[#ff6b00] to-[#fbbf24]' : 'bg-rose-500/60') + '" style="width:' + pct + '%"></div>' +
             '</div>' +
           '</div>';
@@ -2546,8 +2533,8 @@
         $('visualOnDeckWrap').classList.toggle('hidden', !upcoming.length);
         $('visualOnDeckList').innerHTML = upcoming.map(function (m) {
           var isMine = myTeamId && (m.teamA === myTeamId || m.teamB === myTeamId);
-          return '<div class="bg-[#07090e] border border-[#262f45] rounded-xl p-2.5 text-xs ' + (isMine ? 'my-team-card' : '') + '">' +
-            '<div class="flex items-center justify-between gap-1"><span class="text-[10px] font-black uppercase text-[#fbbf24]">' + esc(m.label) + (isMine ? ' <span class="my-team-badge">MY TEAM</span>' : '') + '</span><span class="px-1.5 py-0.5 rounded bg-[#38bdf8]/15 border border-[#38bdf8]/50 text-[#7dd3fc] text-[9px] font-black">CT ' + (Number(m.court) || 1) + '</span></div>' +
+          return '<div class="bg-[#07090e] border border-[#262f45] rounded-xl px-2.5 py-1.5 text-[11px] ' + (isMine ? 'my-team-card' : '') + '">' +
+            '<div class="flex items-center justify-between gap-1"><span class="text-[9px] font-black uppercase text-[#fbbf24] truncate">' + esc(m.label) + (isMine ? ' <span class="my-team-badge">MY TEAM</span>' : '') + '</span><span class="px-1.5 py-0.5 rounded bg-[#38bdf8]/15 border border-[#38bdf8]/50 text-[#7dd3fc] text-[8px] font-black shrink-0">CT ' + (Number(m.court) || 1) + '</span></div>' +
             '<div class="font-bold text-white truncate mt-0.5">' + esc(getTeamDisplay(m.teamA)) + ' vs ' + esc(getTeamDisplay(m.teamB)) + '</div>' +
           '</div>';
         }).join('');
@@ -2557,13 +2544,13 @@
           var isElim = isTeamEliminated(t.id);
           var myMatches = qms.concat(bms).filter(function (m) { return m.teamA === t.id || m.teamB === t.id; });
           var badges = myMatches.map(function (m) {
-            if (m.status !== 'done') return '<span class="px-1.5 py-0.5 rounded bg-[#07090e] border border-[#262f45] text-[9px] font-bold text-slate-400">?</span>';
+            if (m.status !== 'done') return '<span class="px-1.5 py-0.5 rounded bg-[#07090e] border border-[#262f45] text-[9px] font-bold text-slate-400">–</span>';
             var won = m.winnerId === t.id;
             return '<span class="px-1.5 py-0.5 rounded text-[9px] font-black ' + (won ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300') + '">' + (won ? 'W' : 'L') + '</span>';
           }).join('');
-          var elimBadge = isElim ? ' <span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/50 text-rose-300 text-[9px] font-black uppercase">ELIMINATED</span>' : '';
-          return '<div class="flex items-center justify-between gap-2 bg-[#07090e] border border-[#262f45] rounded-xl px-2.5 py-2 text-xs ' + (isMine ? 'my-team-row' : '') + '">' +
-            '<div class="flex items-center gap-2 min-w-0">' + teamLogoHtml(t, 'w-6 h-6') + '<span class="font-bold ' + (isMine ? 'text-[#7dd3fc]' : 'text-white') + ' truncate">' + esc(t.name) + (isMine ? ' <span class="my-team-badge">MY TEAM</span>' : '') + elimBadge + '</span></div>' +
+          var elimBadge = isElim ? ' <span class="px-1 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[8px] font-black uppercase">OUT</span>' : '';
+          return '<div class="flex items-center justify-between gap-2 bg-[#07090e] border border-[#262f45] rounded-xl px-2.5 py-1.5 text-[11px] ' + (isMine ? 'my-team-row' : '') + '">' +
+            '<div class="flex items-center gap-2 min-w-0">' + teamLogoHtml(t, 'w-5 h-5') + '<span class="font-bold ' + (isMine ? 'text-[#7dd3fc]' : 'text-white') + ' truncate">' + esc(t.name) + (isMine ? ' <span class="my-team-badge">MY TEAM</span>' : '') + elimBadge + '</span></div>' +
             '<div class="flex items-center gap-1 shrink-0">' + (badges || '<span class="text-[10px] text-slate-500">—</span>') + '</div>' +
           '</div>';
         }).join('') || '<div class="text-xs text-slate-400">No teams yet.</div>';
@@ -2775,6 +2762,7 @@
             return;
           }
         } catch (e) {}
+        if (activeRoomId) subscribeToRoom(activeRoomId);
         switchTab('checkin');
         if (myTeamId) checkMyTeamNewMatchAndFlash(true);
       }
@@ -2968,7 +2956,10 @@
         });
         $('shareTeamsLinkBtn').addEventListener('click', function () {
           var roomId = activeRoomId || ('rec-' + Date.now().toString(36));
-          activeRoomId = roomId; shareExpiryTs = getMidnightTs(); saveState();
+          persistActiveRoomId(roomId);
+          shareExpiryTs = getMidnightTs();
+          saveState();
+          subscribeToRoom(roomId);
           var url = window.location.origin + window.location.pathname + '?rec=' + encodeURIComponent(roomId);
           $('shareTeamsLinkBox').value = url;
           $('recQrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=' + encodeURIComponent(url);
@@ -3113,7 +3104,10 @@
 
         $('openShareModalBtn').addEventListener('click', function () {
           var roomId = activeRoomId || ('sp-' + Date.now().toString(36));
-          activeRoomId = roomId; shareExpiryTs = getMidnightTs(); saveState();
+          persistActiveRoomId(roomId);
+          shareExpiryTs = getMidnightTs();
+          saveState();
+          subscribeToRoom(roomId);
           var url = window.location.origin + window.location.pathname + '?room=' + encodeURIComponent(roomId);
           $('modalShareRoomId').textContent = 'Room ID: ' + roomId;
           $('shareLinkBox').value = url;
