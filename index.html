@@ -1506,7 +1506,11 @@
           var raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return;
           var p = JSON.parse(raw);
-          if (p && Array.isArray(p.players) && p.players.length > 0) state.players = p.players;
+          if (p && Array.isArray(p.players) && p.players.length > 0) {
+            state.players = p.players.map(function (pl) {
+              return Object.assign({}, pl, { pos: formatPos(pl.pos) });
+            });
+          }
           if (p && Array.isArray(p.dbTeams)) state.dbTeams = p.dbTeams;
           if (p && Array.isArray(p.checkedInIds)) state.checkedInIds = p.checkedInIds;
           if (p && typeof p.teamCount === 'number') state.teamCount = p.teamCount;
@@ -1516,23 +1520,34 @@
           if (p && p.options) state.options = Object.assign(state.options, p.options);
         } catch (e) {}
       }
-
-      function resizeImageFile(file, maxSize, callback) {
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-          var img = new Image();
-          img.onload = function () {
-            var canvas = document.createElement('canvas');
-            var w = img.width, h = img.height;
-            if (w > h) { if (w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; } }
-            else { if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; } }
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            callback(canvas.toDataURL('image/jpeg', 0.78));
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+      function applyIncomingRoomData(data) {
+        if (!data) return;
+        if (data.expiresAt && Date.now() > data.expiresAt) {
+          $('expiredScreen').classList.remove('hidden');
+          return;
+        }
+        if (Array.isArray(data.teams)) state.teams = data.teams;
+        if (Array.isArray(data.dbTeams)) state.dbTeams = data.dbTeams;
+        if (Array.isArray(data.tourneyPool)) state.tourneyPool = data.tourneyPool;
+        if (data.tournament) state.tournament = Object.assign(state.tournament, data.tournament);
+        if (Array.isArray(data.playersMeta) && data.playersMeta.length) {
+          data.playersMeta.forEach(function (pm) {
+            var normPos = formatPos(pm.pos);
+            var existing = state.players.find(function (p) { return p.id === pm.id; });
+            if (existing) {
+              existing.name = pm.name; existing.gender = pm.gender; existing.pos = normPos;
+              if (pm.photo) existing.photo = pm.photo;
+            } else {
+              state.players.push({ id: pm.id, name: pm.name, gender: pm.gender, pos: normPos, rating: 5, photo: pm.photo || '' });
+            }
+          });
+        }
+        shareExpiryTs = data.expiresAt || getMidnightTs();
+        updateCountdown();
+        renderAll();
+        var shouldForce = !hasCheckedInitialFlash;
+        hasCheckedInitialFlash = true;
+        checkMyTeamNewMatchAndFlash(shouldForce);
       }
 
       function playerAvatarHtml(p, sizeCls) {
