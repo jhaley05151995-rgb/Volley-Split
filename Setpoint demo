@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#07090e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Set Point Demo" />
+  <title>Set Point — Interactive Demo &amp; Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #07090e;
+      --bg-card: #111520;
+      --accent-orange: #ff6b00;
+      --accent-gold: #fbbf24;
+      --accent-cyan: #38bdf8;
+      --border-dim: #242b3d;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg-main);
+      background-image:
+        repeating-linear-gradient(45deg, rgba(255, 107, 0, 0.032) 0px, rgba(255, 107, 0, 0.032) 1px, transparent 1px, transparent 26px),
+        repeating-linear-gradient(-45deg, rgba(251, 191, 36, 0.024) 0px, rgba(251, 191, 36, 0.024) 1px, transparent 1px, transparent 26px),
+        linear-gradient(90deg, transparent calc(50% - 1px), rgba(255, 107, 0, 0.08) 50%, transparent calc(50% + 1px)),
+        radial-gradient(circle at 88% 0%, rgba(255, 107, 0, 0.24), transparent 42%),
+        radial-gradient(circle at 12% 100%, rgba(56, 189, 248, 0.09), transparent 38%),
+        radial-gradient(circle at 10% 80%, rgba(251, 191, 36, 0.11), transparent 36%);
+      color: #f3f4f6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-athletic { font-family: 'Barlow Condensed', 'Inter', sans-serif; letter-spacing: 0.03em; font-style: italic; }
+    .sp-card {
+      background: linear-gradient(160deg, rgba(23, 29, 44, 0.96) 0%, rgba(13, 17, 27, 0.97) 100%);
+      border: 1px solid #262f45;
+      border-top: 1px solid rgba(56, 189, 248, 0.14);
+      border-left: 3px solid #ff6b00;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(251, 191, 36, 0.06);
+    }
+    .net-overlay {
+      background-image:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.045) 0px, rgba(255, 255, 255, 0.045) 1px, transparent 1px, transparent 12px),
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.045) 0px, rgba(255, 255, 255, 0.045) 1px, transparent 1px, transparent 12px);
+    }
+    .phase-glow-gold { box-shadow: 0 0 22px rgba(251, 191, 36, 0.25), inset 0 1px 0 rgba(251, 191, 36, 0.35); }
+    .skew-badge { transform: skewX(-12deg); }
+    .skew-badge > span { display: inline-block; transform: skewX(12deg); }
+    .btn-orange {
+      background: linear-gradient(135deg, #ff8f3a 0%, #ff6b00 52%, #d94e00 100%);
+      color: #07090e;
+      font-weight: 900;
+      box-shadow: 0 4px 16px rgba(255, 107, 0, 0.38), inset 0 1px 0 rgba(255, 232, 196, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .btn-orange:hover { box-shadow: 0 6px 20px rgba(255, 107, 0, 0.5), inset 0 1px 0 rgba(255, 232, 196, 0.55); }
+    .btn-orange:active { transform: scale(0.97); }
+    .btn-ghost {
+      background: rgba(23, 29, 44, 0.92);
+      border: 1px solid #2d3752;
+      color: #e5e7eb;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-ghost:hover { border-color: rgba(255, 107, 0, 0.45); }
+    .btn-ghost:active { background: #232c42; }
+    .tab-btn.active { color: #ff6b00; }
+    .tab-btn.active .tab-pill {
+      background: rgba(255, 107, 0, 0.22);
+      border-color: rgba(255, 107, 0, 0.85);
+      box-shadow: 0 0 14px rgba(255, 107, 0, 0.48);
+    }
+    .tab-svg { width: 18px; height: 18px; display: block; }
+    .player-row-checked {
+      background: linear-gradient(90deg, rgba(255, 107, 0, 0.2) 0%, rgba(17, 21, 32, 0.98) 100%) !important;
+      border-color: rgba(255, 107, 0, 0.85) !important;
+      border-left: 4px solid #ff6b00 !important;
+    }
+
+    /* MY TEAM HIGHLIGHT & ONE-SHOT FLASH */
+    .my-team-card {
+      border-color: #38bdf8 !important;
+      border-left: 4px solid #38bdf8 !important;
+      background: linear-gradient(155deg, rgba(14, 34, 54, 0.96) 0%, rgba(13, 17, 27, 0.98) 100%) !important;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.34), inset 0 0 0 1px rgba(56, 189, 248, 0.38) !important;
+    }
+    .my-team-row {
+      background: rgba(56, 189, 248, 0.18) !important;
+      outline: 1.5px solid rgba(56, 189, 248, 0.78);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+    }
+    .my-team-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.26);
+      border: 1px solid rgba(56, 189, 248, 0.85);
+      color: #e0f2fe;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      vertical-align: middle;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+    }
+    @keyframes myTeamFlashOnce {
+      0% {
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.95), inset 0 0 0 1px rgba(251, 191, 36, 0.95);
+        filter: brightness(1);
+      }
+      35% {
+        box-shadow: 0 0 30px 7px rgba(251, 191, 36, 0.92), 0 0 46px 12px rgba(56, 189, 248, 0.82);
+        filter: brightness(1.4);
+      }
+      100% {
+        box-shadow: 0 0 22px rgba(56, 189, 248, 0.34), inset 0 0 0 1px rgba(56, 189, 248, 0.38);
+        filter: brightness(1);
+      }
+    }
+    .my-team-flash { animation: myTeamFlashOnce 1.1s ease-out 1 !important; }
+
+    /* Victory Celebration Animations */
+    @keyframes victoryPop {
+      0% { transform: scale(0.55) rotate(-4deg); opacity: 0; }
+      55% { transform: scale(1.06) rotate(1deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes victoryRingExpand {
+      0% { transform: scale(0.4); opacity: 0.9; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20vh) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg) scale(0.85); opacity: 0.15; }
+    }
+    .victory-pop { animation: victoryPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .victory-ring {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 9999px;
+      border: 3px solid #fbbf24;
+      animation: victoryRingExpand 1.3s ease-out infinite;
+      pointer-events: none;
+    }
+    .victory-ring.ring-2 { border-color: #38bdf8; animation-delay: 0.35s; }
+    .victory-ring.ring-3 { border-color: #ff6b00; animation-delay: 0.7s; }
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 14px;
+      border-radius: 2px;
+      z-index: 125;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    /* Tough Set / Loss Overlay Animations */
+    @keyframes toughSetThud {
+      0% { transform: translateY(-28px) scale(0.95); opacity: 0; }
+      65% { transform: translateY(4px) scale(1.01); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes emberDrift {
+      0% { transform: translateY(10px) translateX(0) scale(1); opacity: 0.75; }
+      100% { transform: translateY(-110px) translateX(18px) scale(0.4); opacity: 0; }
+    }
+    .tough-set-card {
+      background: linear-gradient(160deg, rgba(22, 28, 42, 0.98) 0%, rgba(15, 12, 20, 0.99) 100%);
+      border: 2px solid rgba(244, 63, 94, 0.55);
+      border-top: 2px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 0 42px rgba(244, 63, 94, 0.24), 0 18px 40px rgba(0, 0, 0, 0.75);
+      animation: toughSetThud 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .defeat-vignette {
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.76) 0%, rgba(4, 6, 10, 0.92) 100%);
+    }
+    .ember-dot {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #f43f5e;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.85);
+      pointer-events: none;
+      animation: emberDrift 2.6s ease-out forwards;
+    }
+
+    .modal-backdrop { background: rgba(4, 6, 10, 0.86); backdrop-filter: blur(8px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .ltr-bracket-scroll { overflow-x: auto; padding: 8px 4px 12px; -webkit-overflow-scrolling: touch; }
+    .ltr-box-mine {
+      stroke: #38bdf8 !important;
+      stroke-width: 2.4 !important;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.7));
+    }
+  </style>
+</head>
+<body class="pb-24">
+
+  <!-- ==================== VICTORY OVERLAY PREVIEW ==================== -->
+  <div id="victoryOverlay" class="hidden fixed inset-0 z-[120] flex items-center justify-center p-4 bg-[#07090e]/85 backdrop-blur-md cursor-pointer">
+    <div id="confettiContainer" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+    <div class="relative flex flex-col items-center justify-center text-center">
+      <div class="victory-ring"></div>
+      <div class="victory-ring ring-2"></div>
+      <div class="victory-ring ring-3"></div>
+      <div class="victory-pop relative z-10 sp-card rounded-3xl px-7 py-6 max-w-xs w-full border-2 border-[#fbbf24] shadow-[0_0_50px_rgba(251,191,36,0.45)] space-y-2.5">
+        <div class="text-5xl">🏆</div>
+        <div class="text-[11px] font-black uppercase tracking-[0.22em] text-[#38bdf8]">Demo Preview • Match Won!</div>
+        <h2 class="font-athletic text-5xl font-black uppercase leading-none text-[#fbbf24] drop-shadow-[0_2px_12px_rgba(251,191,36,0.65)]">VICTORY!</h2>
+        <div id="victoryTeamName" class="font-athletic text-2xl font-black uppercase text-white truncate">Blocked Loose</div>
+        <div class="inline-block px-4 py-1 rounded-full bg-[#07090e] border border-[#fbbf24]/60 font-athletic text-xl font-black text-emerald-300">21 : 15</div>
+        <p class="text-[10px] font-bold text-slate-400 pt-1">Tap anywhere to dismiss</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOUGH SET OVERLAY PREVIEW ==================== -->
+  <div id="defeatOverlay" class="hidden fixed inset-0 z-[120] flex items-center justify-center p-4 defeat-vignette backdrop-blur-md cursor-pointer">
+    <div id="emberContainer" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+    <div class="tough-set-card relative z-10 rounded-3xl px-7 py-6 max-w-xs w-full text-center space-y-2.5">
+      <div class="text-4xl opacity-90">🏐</div>
+      <div class="text-[11px] font-black uppercase tracking-[0.22em] text-slate-400">Reset &amp; Reload</div>
+      <h2 class="font-athletic text-5xl font-black uppercase leading-none text-rose-400 drop-shadow-[0_2px_10px_rgba(244,63,94,0.45)]">TOUGH SET</h2>
+      <div id="defeatTeamName" class="font-athletic text-2xl font-black uppercase text-white truncate">Blocked Loose</div>
+      <div class="inline-block px-4 py-1 rounded-full bg-[#07090e] border border-rose-500/45 font-athletic text-xl font-black text-rose-300">18 : 21</div>
+      <p class="text-xs font-bold text-slate-300 leading-snug pt-0.5">Still in the hunt — check Qualifier Standings</p>
+      <div class="pt-2">
+        <button id="defeatStandingsBtn" type="button" class="w-full py-2 rounded-xl bg-slate-800/90 border border-slate-500/50 text-slate-200 font-athletic text-sm uppercase tracking-wide font-black hover:border-[#38bdf8]">View Standings</button>
+      </div>
+      <p class="text-[10px] font-bold text-slate-500">Tap anywhere to dismiss</p>
+    </div>
+  </div>
+
+  <!-- ==================== GUIDED TOUR OVERLAY (5 STEPS) ==================== -->
+  <div id="tourModal" class="hidden fixed inset-0 z-[100] modal-backdrop flex items-center justify-center p-4">
+    <div class="sp-card rounded-3xl w-full max-w-sm p-5 space-y-4 border-2 border-[#ff6b00]/75 shadow-[0_0_40px_rgba(255,107,0,0.28)]">
+      <div class="flex items-center justify-between gap-2">
+        <span id="tourStepBadge" class="skew-badge px-2.5 py-0.5 rounded bg-[#fbbf24] text-[#07090e] font-athletic text-xs font-black uppercase"><span>Step 1 of 5</span></span>
+        <button id="tourSkipBtn" type="button" class="text-[11px] font-bold text-slate-400 hover:text-white px-2 py-1">Skip Tour</button>
+      </div>
+
+      <div class="space-y-2">
+        <div id="tourEmoji" class="text-4xl">🏐</div>
+        <h3 id="tourTitle" class="font-athletic text-3xl font-black uppercase text-white leading-none">Welcome to Set Point</h3>
+        <p id="tourBody" class="text-xs text-slate-300 leading-relaxed"></p>
+      </div>
+
+      <!-- Progress Dots -->
+      <div id="tourDots" class="flex items-center justify-center gap-2 pt-1"></div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="tourBackBtn" type="button" class="py-2.5 rounded-xl btn-ghost font-athletic text-base uppercase font-black">Back</button>
+        <button id="tourNextBtn" type="button" class="py-2.5 rounded-xl btn-orange font-athletic text-base uppercase font-black">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOP STICKY DEMO BANNER ==================== -->
+  <div class="sticky top-0 z-50 bg-gradient-to-r from-[#ff6b00] via-[#fbbf24] to-[#ff6b00] text-[#07090e] px-3 py-1.5 shadow-lg">
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-1.5">
+      <span class="font-athletic font-black text-xs sm:text-sm uppercase px-2 py-0.5 bg-[#07090e] text-[#fbbf24] rounded">DEMO MODE — READ-ONLY</span>
+      <span class="text-[11px] font-extrabold tracking-tight">Interactive walkthrough • Changes are disabled</span>
+    </div>
+  </div>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-[34px] z-40 bg-[#07090e]/95 backdrop-blur-md border-b-2 border-[#ff6b00]/55 shadow-[0_6px_22px_rgba(0,0,0,0.65)]">
+    <div class="max-w-4xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="skew-badge bg-gradient-to-br from-[#ff8f3a] via-[#ff6b00] to-[#d94e00] px-2 py-1 rounded-md shadow-[0_0_18px_rgba(255,107,0,0.5)] border border-[#fbbf24]/50 shrink-0">
+          <span>
+            <svg class="w-6 h-6 text-[#07090e]" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <circle cx="14" cy="14" r="10.2" fill="#07090e" stroke="#fbbf24" stroke-width="1.4"/>
+              <path d="M14 3.8C10.8 7.5 10 11 11.4 14.8C12.8 18.6 16 21.4 21 21.8" stroke="#ff6b00" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M4.6 10.6C9 10.3 13 11.8 17.5 14.8C20.5 16.8 22.8 16.8 24 15.8" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M6.6 20.6C9.5 17.4 13.4 15 18.5 13.4C20.8 12.6 22.6 10.8 23.4 8.6" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="font-athletic text-2xl sm:text-3xl font-black uppercase tracking-wide leading-none text-white truncate">
+            SET<span class="text-[#ff6b00]">POINT</span>
+          </h1>
+          <span class="px-2 py-0.5 rounded-full bg-[#38bdf8]/20 border border-[#38bdf8]/60 text-[#7dd3fc] text-[9px] font-black uppercase tracking-wider shrink-0">DEMO</span>
+        </div>
+      </div>
+
+      <button id="startTourBtn" type="button" class="px-3 py-1.5 rounded-xl btn-ghost flex items-center gap-1.5 text-xs font-black text-[#fbbf24] shrink-0">
+        <span class="w-4 h-4 rounded-full bg-[#fbbf24] text-[#07090e] flex items-center justify-center text-[10px] font-black">?</span>
+        <span>Start Tour</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-3 pt-3 space-y-4">
+
+    <!-- ==================== TAB 1: CHECK-IN (READ-ONLY) ==================== -->
+    <section id="tab-checkin" class="tab-panel space-y-3">
+      <div class="sp-card rounded-2xl p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-athletic text-2xl font-black uppercase text-white leading-none">Player Check-In</h2>
+            <p id="checkinCounterText" class="text-xs font-extrabold text-[#fbbf24] mt-1">Checked In: 10 / 12 (Sample Roster)</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-[#07090e] border border-[#262f45] text-[10px] font-black uppercase text-slate-300">🔒 Read-Only</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-[#07090e] border border-[#262f45] overflow-hidden">
+          <div id="checkinProgressBar" class="h-full bg-gradient-to-r from-[#ff6b00] to-[#fbbf24]" style="width:83%"></div>
+        </div>
+        <p class="text-[11px] text-slate-300">In the real app, the Admin taps players to check them in or pastes a list into <strong class="text-[#fbbf24]">Quick-List</strong>. Positions are displayed in full words (<strong class="text-white">All-Around Player</strong>, <strong class="text-white">Setter</strong>, <strong class="text-white">Offense</strong>, <strong class="text-white">Defense</strong>).</p>
+      </div>
+
+      <input id="checkinSearch" type="text" placeholder="Filter sample players by name or position..." class="w-full rounded-xl bg-[#111520] border border-[#262f45] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#ff6b00]" />
+
+      <div id="checkinFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" data-filter="all" class="checkin-filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#ff6b00] text-[#07090e]">All (12)</button>
+        <button type="button" data-filter="checked" class="checkin-filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-[#111520] border border-[#262f45] text-slate-300">Checked In</button>
+        <button type="button" data-filter="setter" class="checkin-filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-[#111520] border border-[#262f45] text-slate-300">Setters</button>
+        <button type="button" data-filter="male" class="checkin-filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-[#111520] border border-[#262f45] text-slate-300">Male</button>
+        <button type="button" data-filter="female" class="checkin-filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-[#111520] border border-[#262f45] text-slate-300">Female</button>
+      </div>
+
+      <div id="checkinList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+    </section>
+
+    <!-- ==================== TAB 2: REC TEAMS (READ-ONLY) ==================== -->
+    <section id="tab-teams" class="tab-panel hidden space-y-3">
+      <div class="sp-card rounded-2xl p-3 space-y-1.5 border-l-[#fbbf24]">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-athletic text-2xl font-black uppercase text-white leading-none">Balanced Rec Teams</h2>
+          <span class="px-2 py-0.5 rounded bg-[#fbbf24]/20 border border-[#fbbf24]/50 text-[#fbbf24] text-[10px] font-black uppercase">Player View</span>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">The Admin runs a <strong class="text-white">4-tier balanced split</strong> (gender, setters, positions, and hidden skill ratings) so every court is fair. Ratings and team averages stay hidden on shared player links. Admin can swap players live or send today's teams straight to a mini-tournament.</p>
+      </div>
+
+      <div id="teamsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: TOURNAMENT (READ-ONLY + MY TEAM HIGHLIGHT) ==================== -->
+    <section id="tab-tournament" class="tab-panel hidden space-y-3">
+      <div class="sp-card rounded-2xl p-3 space-y-1.5 border-l-[#38bdf8]">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-athletic text-2xl font-black uppercase text-white leading-none">Tournament Hub</h2>
+          <span class="px-2 py-0.5 rounded bg-[#38bdf8]/20 border border-[#38bdf8]/50 text-[#7dd3fc] text-[10px] font-black uppercase">Shared ?room= Preview</span>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-white">Phase 1 (Qualifier)</strong> seeds the field and automatically marks teams <span class="text-emerald-300 font-bold">QUALIFIED</span> or <span class="text-rose-300 font-bold">ELIMINATED</span>. <strong class="text-white">Phase 2 (Bracket)</strong> advances winners automatically with assigned court numbers and an optional <strong class="text-[#fbbf24]">Best of 3 / 5</strong> Final.</p>
+      </div>
+
+      <!-- Working Pick My Team Selector -->
+      <div id="myTeamPickerBar" class="sp-card my-team-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <span class="px-2 py-0.5 rounded bg-[#38bdf8]/20 border border-[#38bdf8]/60 text-[#38bdf8] text-[10px] font-black uppercase shrink-0">My Team</span>
+          <div class="min-w-0">
+            <div id="myTeamStatusText" class="text-xs font-extrabold text-[#38bdf8] truncate">Selected: Blocked Loose (try switching!)</div>
+            <div id="myTeamNextMatchText" class="text-[11px] font-extrabold text-[#fbbf24] truncate mt-0.5">Championship Final • Court 1 • Best of 3</div>
+          </div>
+        </div>
+        <select id="myTeamSelect" class="rounded-xl bg-[#07090e] border border-[#38bdf8]/70 px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-[#38bdf8]"></select>
+      </div>
+
+      <!-- Phase Banner -->
+      <div class="net-overlay rounded-2xl px-4 py-3 border flex flex-wrap items-center justify-between gap-2 phase-glow-gold border-[#fbbf24]/70 bg-[#fbbf24]/15">
+        <div class="flex items-center gap-2.5">
+          <span class="skew-badge px-2.5 py-0.5 rounded bg-[#fbbf24] text-[#07090e] font-athletic text-sm font-black uppercase"><span>PHASE 2</span></span>
+          <span class="font-athletic text-2xl font-black uppercase tracking-wide text-white">ELIMINATION BRACKET</span>
+        </div>
+        <span class="text-[11px] font-extrabold uppercase text-[#fbbf24]">Single Elim • 2 Courts</span>
+      </div>
+
+      <!-- 3-Pill Tournament Sub-Tab Bar -->
+      <div class="sp-card rounded-2xl p-1.5 grid grid-cols-3 gap-1.5">
+        <button type="button" data-tsub="qualifier" class="tsub-btn py-2 rounded-xl font-athletic text-sm uppercase font-black bg-[#ff6b00] text-[#07090e]">Qualifier</button>
+        <button type="button" data-tsub="bracket" class="tsub-btn py-2 rounded-xl font-athletic text-sm uppercase font-black text-slate-300">Bracket</button>
+        <button type="button" data-tsub="visual" class="tsub-btn py-2 rounded-xl font-athletic text-sm uppercase font-black text-slate-300">Visual Standings</button>
+      </div>
+
+      <!-- Sub-Tab: Qualifier -->
+      <div id="tsub-qualifier" class="space-y-3">
+        <div class="sp-card rounded-2xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-athletic text-xl font-black uppercase text-[#fbbf24]">Qualifier Standings</h3>
+            <span class="text-[10px] font-bold text-slate-400">Top 4 Advance → Bracket</span>
+          </div>
+          <div id="qualifierStandingsTable" class="overflow-x-auto"></div>
+        </div>
+        <div class="space-y-2">
+          <h3 class="font-athletic text-lg font-black uppercase text-[#fbbf24] px-1">Qualifier Matches</h3>
+          <div id="qualifierMatchesArea" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab: Bracket -->
+      <div id="tsub-bracket" class="hidden space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-athletic text-lg font-black uppercase text-[#ff6b00]">Elimination Bracket Matches</h3>
+          <span class="text-[10px] font-bold text-slate-400">Tap any button to see read-only lock</span>
+        </div>
+        <div id="bracketMatchesArea" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Sub-Tab: Visual Standings -->
+      <div id="tsub-visual" class="hidden space-y-2.5">
+        <div id="visualKpiStrip" class="grid grid-cols-4 gap-1.5"></div>
+        <div id="visualPodiumCard" class="sp-card rounded-2xl p-3"></div>
+        <div class="sp-card rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-athletic text-lg font-black uppercase text-[#ff6b00] leading-none">Bracket Tree</h3>
+            <span class="text-[10px] font-bold text-slate-400">Left → Right</span>
+          </div>
+          <div id="bracketsTreeView" class="ltr-bracket-scroll"></div>
+        </div>
+        <div class="sp-card rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-athletic text-lg font-black uppercase text-[#fbbf24] leading-none">Qualifier Games</h3>
+            <span class="text-[10px] font-bold text-slate-400">6 games</span>
+          </div>
+          <div id="visualQualifierGamesArea" class="space-y-1"></div>
+        </div>
+        <div class="sp-card rounded-2xl p-3 space-y-2">
+          <h3 class="font-athletic text-lg font-black uppercase text-[#fbbf24] leading-none">Progress Bars</h3>
+          <div id="visualBarsArea" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: HOW IT WORKS (GUIDE) ==================== -->
+    <section id="tab-guide" class="tab-panel hidden space-y-3">
+      <div class="sp-card rounded-2xl p-4 space-y-1.5">
+        <h2 class="font-athletic text-2xl font-black uppercase text-[#fbbf24] leading-none">How Set Point Works</h2>
+        <p class="text-xs text-slate-300">Everything you need to know about running rec nights and tournaments with Set Point.</p>
+      </div>
+
+      <!-- Win & Tough Set Preview Buttons -->
+      <div class="sp-card rounded-2xl p-3.5 space-y-2.5 border-l-[#38bdf8]">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-athletic text-xl font-black uppercase text-white leading-none">🎉 Match Result Pop-Ups</h3>
+          <span class="text-[10px] font-black uppercase text-[#7dd3fc]">Interactive</span>
+        </div>
+        <p class="text-xs text-slate-300">When a player marks a score for their selected <strong class="text-white">My Team</strong>, Set Point celebrates wins with confetti and marks losses with a crisp <strong class="text-rose-300">Tough Set</strong> reset screen.</p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="previewWinBtn" type="button" class="py-2.5 rounded-xl btn-orange font-athletic text-sm uppercase">Preview Win Pop-Up</button>
+          <button id="previewLossBtn" type="button" class="py-2.5 rounded-xl bg-rose-500/20 border border-rose-500/60 text-rose-200 font-athletic text-sm uppercase font-black">Preview Tough Set</button>
+        </div>
+      </div>
+
+      <div class="sp-card rounded-2xl p-3.5 space-y-1.5">
+        <h3 class="font-athletic text-xl font-black uppercase text-[#ff6b00] leading-none">Admin vs. Shared Player View</h3>
+        <p class="text-xs text-slate-300 leading-relaxed">The <strong class="text-white">Admin</strong> builds rosters, generates schedules, and manages teams. Friends join using a 1-day <span class="font-mono text-[#fbbf24]">?room=</span> (Tournament) or <span class="font-mono text-[#fbbf24]">?rec=</span> (Rec Teams) link—no login required. Player views hide skill ratings and lock scores automatically once the next match is scored.</p>
+      </div>
+
+      <div class="sp-card rounded-2xl p-3.5 space-y-1.5">
+        <h3 class="font-athletic text-xl font-black uppercase text-[#fbbf24] leading-none">Courts &amp; Match Timers</h3>
+        <p class="text-xs text-slate-300 leading-relaxed">Matches auto-assign across available courts (<strong class="text-white">COURT 1</strong>, <strong class="text-white">COURT 2</strong>, etc.), and both Admin and players on shared links can change the court number if a court opens up. Every live match card also includes an optional countdown <strong class="text-white">Match Timer</strong> (3m / 5m / 10m / 15m / 20m) with a whistle chime.</p>
+      </div>
+
+      <div class="sp-card rounded-2xl p-3.5 space-y-1.5">
+        <h3 class="font-athletic text-xl font-black uppercase text-[#38bdf8] leading-none">QR Codes &amp; Offline Backup</h3>
+        <p class="text-xs text-slate-300 leading-relaxed">Share any live room instantly using the built-in <strong class="text-white">QR Code</strong> screen—players walking into the gym just scan your phone. Admins can also export and import <strong class="text-white">.json backups</strong> anytime to keep rosters, photos, and team histories safe.</p>
+      </div>
+
+      <button id="guideStartTourBtn" type="button" class="w-full py-3 rounded-xl btn-orange font-athletic text-lg uppercase">Replay Guided Tour</button>
+    </section>
+
+  </main>
+
+  <!-- ==================== STICKY BOTTOM NAVIGATION ==================== -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#07090e]/95 backdrop-blur-md border-t-2 border-[#ff6b00]/35">
+    <div class="max-w-4xl mx-auto grid grid-cols-4 px-1 py-1.5">
+      <button type="button" data-tab="checkin" class="tab-btn active flex flex-col items-center gap-0.5 py-1 text-slate-400">
+        <span class="tab-pill px-3 py-1 rounded-full border border-transparent leading-none">
+          <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2h6v3H9z"/><circle cx="12" cy="13" r="4"/><path d="M8.5 11.5c2.2.3 4.2 1.3 5.8 3.2"/><path d="m12 9 1 3"/></svg>
+        </span>
+        <span class="text-[10px] font-extrabold uppercase">Check-In</span>
+      </button>
+      <button type="button" data-tab="teams" class="tab-btn flex flex-col items-center gap-0.5 py-1 text-slate-400">
+        <span class="tab-pill px-3 py-1 rounded-full border border-transparent leading-none">
+          <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3l3 2h4l3-2 3 4-3 2v12H7V9L4 7l3-4z"/><path d="M12 10v6M10.5 11.5 12 10"/></svg>
+        </span>
+        <span class="text-[10px] font-extrabold uppercase">Rec Teams</span>
+      </button>
+      <button type="button" data-tab="tournament" class="tab-btn flex flex-col items-center gap-0.5 py-1 text-slate-400">
+        <span class="tab-pill px-3 py-1 rounded-full border border-transparent leading-none">
+          <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.5" r="3.5"/><path d="M8.8 5.8c2 .2 3.8 1 5.2 2.4"/><path d="M3 12h18"/><path d="M3 16h18"/><path d="M7 12v8M12 12v8M17 12v8"/></svg>
+        </span>
+        <span class="text-[10px] font-extrabold uppercase">Tournament</span>
+      </button>
+      <button type="button" data-tab="guide" class="tab-btn flex flex-col items-center gap-0.5 py-1 text-slate-400">
+        <span class="tab-pill px-3 py-1 rounded-full border border-transparent leading-none">
+          <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .4c0 1.6-2.5 2-2.5 3.6"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
+        </span>
+        <span class="text-[10px] font-extrabold uppercase">How It Works</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[110] bg-[#192033] border border-[#ff6b00]/75 text-white px-4 py-2 rounded-full text-xs font-bold shadow-2xl whitespace-nowrap"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function $(id) { return document.getElementById(id); }
+      function esc(str) {
+        return String(str == null ? '' : str).replace(/[&<>"']/g, function (m) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+      }
+
+      // Sample Generic Demo Data (Zero private user data)
+      var SAMPLE_PLAYERS = [
+        { id: 'd1', name: 'Alex M', gender: 'M', pos: 'All-Around Player', in: true },
+        { id: 'd2', name: 'Jordan K', gender: 'F', pos: 'Setter', in: true },
+        { id: 'd3', name: 'Casey R', gender: 'M', pos: 'Offense', in: true },
+        { id: 'd4', name: 'Taylor B', gender: 'F', pos: 'Defense', in: true },
+        { id: 'd5', name: 'Morgan S', gender: 'M', pos: 'Setter', in: true },
+        { id: 'd6', name: 'Riley T', gender: 'F', pos: 'All-Around Player', in: true },
+        { id: 'd7', name: 'Devon L', gender: 'M', pos: 'Defense', in: true },
+        { id: 'd8', name: 'Jamie P', gender: 'F', pos: 'Offense', in: true },
+        { id: 'd9', name: 'Avery H', gender: 'M', pos: 'All-Around Player / Setter', in: true },
+        { id: 'd10', name: 'Quinn D', gender: 'F', pos: 'Defense / Setter', in: true },
+        { id: 'd11', name: 'Parker W', gender: 'M', pos: 'Offense', in: false },
+        { id: 'd12', name: 'Skylar C', gender: 'F', pos: 'Defense', in: false }
+      ];
+
+      var SAMPLE_REC_TEAMS = [
+        { id: 'rt1', name: 'Team 1', color: '#ff6b00', players: ['d1', 'd2', 'd3'] },
+        { id: 'rt2', name: 'Team 2', color: '#fbbf24', players: ['d4', 'd5', 'd6'] },
+        { id: 'rt3', name: 'Team 3', color: '#38bdf8', players: ['d7', 'd8', 'd9'] },
+        { id: 'rt4', name: 'Team 4', color: '#34d399', players: ['d10', 'd11', 'd12'] }
+      ];
+
+      var SAMPLE_TOURNEY_TEAMS = [
+        { id: 't1', name: 'Blocked Loose', color: '#38bdf8', seed: 1, w: 2, l: 0, diff: 14, status: 'QUALIFIED' },
+        { id: 't2', name: 'Ace Ventura', color: '#ff6b00', seed: 2, w: 2, l: 0, diff: 9, status: 'QUALIFIED' },
+        { id: 't3', name: 'Net Ninjas', color: '#fbbf24', seed: 3, w: 1, l: 1, diff: 2, status: 'QUALIFIED' },
+        { id: 't4', name: 'Block Party', color: '#34d399', seed: 4, w: 1, l: 1, diff: -3, status: 'QUALIFIED' },
+        { id: 't5', name: 'Spike Lee', color: '#a78bfa', seed: null, w: 0, l: 2, diff: -10, status: 'ELIMINATED' },
+        { id: 't6', name: 'Dig Dug', color: '#f43f5e', seed: null, w: 0, l: 2, diff: -12, status: 'ELIMINATED' }
+      ];
+
+      var SAMPLE_QUALIFIERS = [
+        { id: 'q1', label: 'Qualifier 1', court: 1, a: 't1', b: 't5', sa: 21, sb: 14, w: 't1' },
+        { id: 'q2', label: 'Qualifier 2', court: 2, a: 't2', b: 't6', sa: 21, sb: 15, w: 't2' },
+        { id: 'q3', label: 'Qualifier 3', court: 1, a: 't3', b: 't4', sa: 21, sb: 17, w: 't3' },
+        { id: 'q4', label: 'Qualifier 4', court: 2, a: 't1', b: 't4', sa: 21, sb: 14, w: 't1' },
+        { id: 'q5', label: 'Qualifier 5', court: 1, a: 't2', b: 't3', sa: 21, sb: 18, w: 't2' },
+        { id: 'q6', label: 'Qualifier 6', court: 2, a: 't5', b: 't6', sa: 18, sb: 21, w: 't6' }
+      ];
+
+      var SAMPLE_BRACKET = [
+        { id: 'b1', label: 'Semifinal 1', court: 1, round: 1, a: 't1', b: 't4', sa: 21, sb: 15, w: 't1', status: 'FINAL', bestOf: 1 },
+        { id: 'b2', label: 'Semifinal 2', court: 2, round: 1, a: 't2', b: 't3', sa: 21, sb: 18, w: 't2', status: 'FINAL', bestOf: 1 },
+        { id: 'b3', label: 'Championship Final', court: 1, round: 2, a: 't1', b: 't2', sa: null, sb: null, w: null, status: 'LIVE', bestOf: 3 }
+      ];
+
+      var TOUR_STEPS = [
+        {
+          tab: 'checkin',
+          badge: 'Step 1 of 5',
+          emoji: '🏐',
+          title: 'Welcome to Set Point',
+          body: 'Set Point runs volleyball rec nights and tournaments from one screen. This is a read-only demo with sample data so you can explore everything safely without changing real games.'
+        },
+        {
+          tab: 'checkin',
+          badge: 'Step 2 of 5',
+          emoji: '📋',
+          title: 'Check-In & Positions',
+          body: 'Players are listed with full-word positions (All-Around Player, Setter, Offense, Defense). Try the search bar or filter chips below—tapping a player shows the read-only lock.'
+        },
+        {
+          tab: 'teams',
+          badge: 'Step 3 of 5',
+          emoji: '👕',
+          title: 'Balanced Rec Teams',
+          body: 'The Admin generates balanced numbered teams by splitting gender, setters, and skill ratings. Skill ratings stay hidden in Player View so teams stay fun and competitive.'
+        },
+        {
+          tab: 'tournament',
+          tsub: 'bracket',
+          badge: 'Step 4 of 5',
+          emoji: '⚔️',
+          title: 'Tournament Hub & Courts',
+          body: 'Phase 1 (Qualifier) ranks teams and auto-marks Qualified or Eliminated. Phase 2 (Bracket) assigns Court numbers and supports a Best of 3 or Best of 5 Championship Final.'
+        },
+        {
+          tab: 'tournament',
+          tsub: 'visual',
+          badge: 'Step 5 of 5',
+          emoji: '✨',
+          title: 'My Team & Visual Standings',
+          body: 'Use the Pick My Team dropdown to highlight your team in glowing cyan across standings, match cards, and the Left-to-Right SVG Bracket Tree. Check "How It Works" to preview the Win & Tough Set pop-ups!'
+        }
+      ];
+
+      var myTeamId = 't1';
+      var checkinFilter = 'all';
+      var tourneySubTab = 'qualifier';
+      var tourStep = 0;
+      var toastTimer = null;
+      var victoryTimer = null;
+      var defeatTimer = null;
+
+      function getTeam(id) { return SAMPLE_TOURNEY_TEAMS.find(function (t) { return t.id === id; }) || null; }
+      function getPlayer(id) { return SAMPLE_PLAYERS.find(function (p) { return p.id === id; }) || null; }
+
+      function showToast(msg) {
+        var el = $('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2400);
+      }
+
+      function triggerMyTeamFlash() {
+        requestAnimationFrame(function () {
+          var scope = $('tab-tournament');
+          if (!scope) return;
+          scope.querySelectorAll('.my-team-card, .my-team-row, .ltr-box-mine').forEach(function (el) {
+            el.classList.remove('my-team-flash');
+            void el.offsetWidth;
+            el.classList.add('my-team-flash');
+            setTimeout(function () { el.classList.remove('my-team-flash'); }, 1150);
+          });
+        });
+      }
+
+      function switchTab(tab) {
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.add('hidden'); });
+        var target = $('tab-' + tab);
+        if (target) target.classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+        });
+        if (tab === 'tournament' && tourneySubTab === 'visual') renderBracketTree();
+      }
+
+      function switchTourneySub(sub) {
+        tourneySubTab = sub;
+        document.querySelectorAll('.tsub-btn').forEach(function (btn) {
+          var active = btn.getAttribute('data-tsub') === sub;
+          btn.className = 'tsub-btn py-2 rounded-xl font-athletic text-sm uppercase font-black ' + (active ? 'bg-[#ff6b00] text-[#07090e]' : 'text-slate-300');
+        });
+        $('tsub-qualifier').classList.toggle('hidden', sub !== 'qualifier');
+        $('tsub-bracket').classList.toggle('hidden', sub !== 'bracket');
+        $('tsub-visual').classList.toggle('hidden', sub !== 'visual');
+        if (sub === 'visual') renderBracketTree();
+        triggerMyTeamFlash();
+      }
+
+      function renderCheckin() {
+        var q = ($('checkinSearch').value || '').trim().toLowerCase();
+        var filtered = SAMPLE_PLAYERS.filter(function (p) {
+          if (q && p.name.toLowerCase().indexOf(q) < 0 && p.pos.toLowerCase().indexOf(q) < 0) return false;
+          if (checkinFilter === 'checked' && !p.in) return false;
+          if (checkinFilter === 'setter' && p.pos.toLowerCase().indexOf('setter') < 0) return false;
+          if (checkinFilter === 'male' && p.gender !== 'M') return false;
+          if (checkinFilter === 'female' && p.gender !== 'F') return false;
+          return true;
+        });
+        $('checkinList').innerHTML = filtered.map(function (p) {
+          return '<button type="button" class="demo-ci-row w-full text-left sp-card rounded-xl p-2.5 flex items-center gap-2.5 ' + (p.in ? 'player-row-checked' : '') + '">' +
+            '<div class="w-9 h-9 rounded-full bg-[#07090e] border border-[#2d3752] flex items-center justify-center text-xs font-black text-[#fbbf24] shrink-0">' + esc(p.name.slice(0, 2).toUpperCase()) + '</div>' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="font-extrabold text-sm text-white truncate">' + esc(p.name) + '</div>' +
+              '<div class="flex items-center gap-1.5 mt-0.5 text-[10px] font-bold flex-wrap">' +
+                '<span class="px-1.5 py-0.5 rounded bg-[#07090e] border border-[#2d3752] text-slate-300">' + esc(p.gender) + '</span>' +
+                '<span class="px-1.5 py-0.5 rounded bg-[#fbbf24]/20 text-[#fbbf24]">' + esc(p.pos) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<span class="px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase shrink-0 ' + (p.in ? 'bg-[#ff6b00] text-[#07090e]' : 'bg-[#07090e] border border-[#2d3752] text-slate-300') + '">' + (p.in ? '✓ IN' : 'Missing') + '</span>' +
+          '</button>';
+        }).join('') || '<div class="col-span-full sp-card rounded-xl p-6 text-center text-xs text-slate-400">No sample players match your filter.</div>';
+      }
+
+      function renderRecTeams() {
+        $('teamsContainer').innerHTML = SAMPLE_REC_TEAMS.map(function (t) {
+          var ps = t.players.map(getPlayer).filter(Boolean);
+          var m = ps.filter(function (p) { return p.gender === 'M'; }).length;
+          var f = ps.filter(function (p) { return p.gender === 'F'; }).length;
+          var s = ps.filter(function (p) { return p.pos.toLowerCase().indexOf('setter') >= 0; }).length;
+          return '<div class="sp-card rounded-2xl p-3 space-y-2">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2 min-w-0">' +
+                '<div class="w-8 h-8 rounded-lg flex items-center justify-center font-athletic font-black text-[#07090e] text-xs shrink-0" style="background:' + esc(t.color) + '">' + esc(t.name.replace(/\D/g, '')) + '</div>' +
+                '<span class="font-athletic text-lg font-black uppercase text-[#ff6b00] truncate">' + esc(t.name) + '</span>' +
+              '</div>' +
+              '<span class="text-[10px] font-bold text-slate-400">' + m + 'M/' + f + 'F • ' + s + 'S</span>' +
+            '</div>' +
+            '<div class="space-y-1">' + ps.map(function (p) {
+              return '<div class="flex items-center justify-between gap-2 bg-[#07090e] border border-[#262f45] rounded-lg px-2.5 py-1.5 text-xs">' +
+                '<span class="font-bold text-white truncate">' + esc(p.name) + ' <span class="text-[#fbbf24] text-[10px]">' + esc(p.pos) + '</span></span>' +
+                '<span class="text-slate-400 shrink-0">' + esc(p.gender) + '</span>' +
+              '</div>';
+            }).join('') + '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderTournament() {
+        var sel = $('myTeamSelect');
+        sel.innerHTML = SAMPLE_TOURNEY_TEAMS.map(function (t) {
+          return '<option value="' + esc(t.id) + '" ' + (t.id === myTeamId ? 'selected' : '') + '>' + esc(t.name) + '</option>';
+        }).join('');
+        var picked = getTeam(myTeamId);
+        $('myTeamStatusText').textContent = 'Selected: ' + (picked ? picked.name : 'None') + ' (try switching!)';
+        $('myTeamNextMatchText').textContent = picked && picked.status === 'ELIMINATED'
+          ? 'Status: Eliminated in Qualifier'
+          : (picked && (picked.id === 't1' || picked.id === 't2') ? 'Championship Final • Court 1 • Best of 3' : 'Eliminated in Semifinals');
+
+        // Standings Table
+        $('qualifierStandingsTable').innerHTML =
+          '<table class="w-full text-xs text-left">' +
+            '<thead><tr class="text-[10px] uppercase text-slate-400 border-b border-[#262f45]"><th class="py-1.5 pr-2">#</th><th class="py-1.5 pr-2">Team</th><th class="py-1.5 px-1 text-center">W-L</th><th class="py-1.5 px-1 text-center">Diff</th><th class="py-1.5 pl-1 text-right">Status</th></tr></thead>' +
+            '<tbody>' + SAMPLE_TOURNEY_TEAMS.map(function (t, i) {
+              var isMine = t.id === myTeamId;
+              var badge = t.status === 'QUALIFIED'
+                ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-black uppercase">QUALIFIED</span>'
+                : '<span class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/50 text-rose-300 text-[10px] font-black uppercase">ELIMINATED</span>';
+              return '<tr class="border-b border-[#262f45]/50 ' + (isMine ? 'my-team-row' : '') + '">' +
+                '<td class="py-2 pr-2 pl-1 font-black text-[#fbbf24]">' + (i + 1) + '</td>' +
+                '<td class="py-2 pr-2 ' + (isMine ? 'text-[#7dd3fc] font-black' : 'text-white font-bold') + '">' + esc(t.name) + (isMine ? ' <span class="my-team-badge">MY TEAM</span>' : '') + '</td>' +
+                '<td class="py-2 px-1 text-center font-bold">' + t.w + '-' + t.l + '</td>' +
+                '<td class="py-2 px-1 text-center ' + (t.diff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + (t.diff >= 0 ? '+' : '') + t.diff + '</td>' +
+                '<td class="py-2 pl-1 pr-1 text-right">' + badge + '</td>' +
+              '</tr>';
+            }).join('') + '</tbody></table>';
+
+        // Qualifier Match Cards
+        $('qualifierMatchesArea').innerHTML = SAMPLE_QUALIFIERS.map(function (m) {
+          var tA = getTeam(m.a), tB = getTeam(m.b);
+          var mineA = m.a === myTeamId, mineB = m.b === myTeamId, isMine = mineA || mineB;
+          return '<div class="sp-card rounded-2xl p-3 space-y-2 ' + (isMine ? 'my-team-card' : '') + '">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-1.5 flex-wrap">' +
+                '<span class="font-athletic text-sm font-black uppercase text-[#fbbf24]">' + esc(m.label) + '</span>' +
+                '<span class="px-2 py-0.5 rounded bg-[#38bdf8]/15 border border-[#38bdf8]/50 text-[#7dd3fc] text-[9px] font-black uppercase">COURT ' + m.court + '</span>' +
+              '</div>' +
+              '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase">FINAL</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs">' +
+              '<span class="' + (mineA ? 'text-[#7dd3fc] font-black' : (m.w === m.a ? 'text-emerald-300 font-bold' : 'text-white font-bold')) + ' truncate">' + esc(tA.name) + (mineA ? ' <span class="my-team-badge">MY TEAM</span>' : '') + '</span>' +
+              '<span class="px-2.5 py-0.5 rounded-lg bg-[#07090e] border border-[#262f45] font-athletic text-lg font-black text-[#fbbf24]">' + m.sa + ' : ' + m.sb + '</span>' +
+              '<span class="' + (mineB ? 'text-[#7dd3fc] font-black' : (m.w === m.b ? 'text-emerald-300 font-bold' : 'text-white font-bold')) + ' truncate text-right">' + (mineB ? '<span class="my-team-badge mr-1">MY TEAM</span>' : '') + esc(tB.name) + '</span>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        // Bracket Match Cards
+        $('bracketMatchesArea').innerHTML = SAMPLE_BRACKET.map(function (m) {
+          var tA = getTeam(m.a), tB = getTeam(m.b);
+          var mineA = m.a === myTeamId, mineB = m.b === myTeamId, isMine = mineA || mineB;
+          var boBadge = m.bestOf > 1 ? '<span class="px-1.5 py-0.5 rounded bg-[#fbbf24]/20 border border-[#fbbf24]/60 text-[#fbbf24] text-[9px] font-black uppercase">BEST OF ' + m.bestOf + '</span>' : '';
+          var statusCls = m.status === 'LIVE' ? 'bg-[#ff6b00] text-[#07090e]' : 'bg-emerald-500/20 text-emerald-300';
+          return '<div class="sp-card rounded-2xl p-3 space-y-2 ' + (isMine ? 'my-team-card' : '') + '">' +
+            '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+              '<div class="flex items-center gap-1.5 flex-wrap">' +
+                '<span class="font-athletic text-sm font-black uppercase text-[#fbbf24]">' + esc(m.label) + '</span>' +
+                boBadge +
+                '<span class="px-2 py-0.5 rounded bg-[#38bdf8]/15 border border-[#38bdf8]/50 text-[#7dd3fc] text-[9px] font-black uppercase">COURT ' + m.court + '</span>' +
+              '</div>' +
+              '<span class="px-2 py-0.5 rounded text-[10px] font-black uppercase ' + statusCls + '">' + esc(m.status) + '</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs">' +
+              '<span class="' + (mineA ? 'text-[#7dd3fc] font-black' : (m.w === m.a ? 'text-emerald-300 font-bold' : 'text-white font-bold')) + ' truncate">' + esc(tA.name) + (mineA ? ' <span class="my-team-badge">MY TEAM</span>' : '') + '</span>' +
+              '<span class="px-2.5 py-0.5 rounded-lg bg-[#07090e] border border-[#262f45] font-athletic text-lg font-black text-[#fbbf24]">' + (m.sa !== null ? m.sa : '-') + ' : ' + (m.sb !== null ? m.sb : '-') + '</span>' +
+              '<span class="' + (mineB ? 'text-[#7dd3fc] font-black' : (m.w === m.b ? 'text-emerald-300 font-bold' : 'text-white font-bold')) + ' truncate text-right">' + (mineB ? '<span class="my-team-badge mr-1">MY TEAM</span>' : '') + esc(tB.name) + '</span>' +
+            '</div>' +
+            '<div class="flex items-center justify-end gap-1.5 pt-1">' +
+              '<button type="button" class="demo-lock-btn px-3 py-1.5 rounded-lg btn-ghost text-[10px] font-extrabold uppercase text-slate-300">🔒 ' + (m.status === 'LIVE' ? 'Enter Score (Demo)' : 'Score Locked') + '</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        // Visual KPI Strip
+        $('visualKpiStrip').innerHTML =
+          '<div class="sp-card rounded-xl p-2 text-center"><div class="text-[9px] font-bold text-slate-400 uppercase">Teams</div><div class="font-athletic text-xl font-black text-white leading-tight">6</div></div>' +
+          '<div class="sp-card rounded-xl p-2 text-center"><div class="text-[9px] font-bold text-slate-400 uppercase">Qualifiers</div><div class="font-athletic text-xl font-black text-[#fbbf24] leading-tight">6/6</div></div>' +
+          '<div class="sp-card rounded-xl p-2 text-center"><div class="text-[9px] font-bold text-slate-400 uppercase">Bracket</div><div class="font-athletic text-xl font-black text-[#ff6b00] leading-tight">2/3</div></div>' +
+          '<div class="sp-card rounded-xl p-2 text-center"><div class="text-[9px] font-bold text-slate-400 uppercase">Phase</div><div class="font-athletic text-lg font-black text-[#38bdf8] uppercase leading-tight">Final</div></div>';
+
+        // Podium
+        $('visualPodiumCard').innerHTML =
+          '<h3 class="font-athletic text-lg font-black uppercase text-[#fbbf24] mb-1.5 leading-none">Top 3 Podium</h3>' +
+          '<div class="grid grid-cols-3 gap-1.5 text-center">' +
+            SAMPLE_TOURNEY_TEAMS.slice(0, 3).map(function (t, i) {
+              var isMine = t.id === myTeamId;
+              var medal = i === 0 ? '🥇' : (i === 1 ? '🥈' : '🥉');
+              return '<div class="bg-[#07090e] border border-[#262f45] rounded-xl p-2 ' + (isMine ? 'my-team-card' : '') + '">' +
+                '<div class="text-base leading-none">' + medal + '</div>' +
+                '<div class="font-extrabold text-[11px] ' + (isMine ? 'text-[#7dd3fc]' : 'text-white') + ' truncate mt-1">' + esc(t.name) + '</div>' +
+                '<div class="text-[10px] font-bold text-[#fbbf24]">' + t.w + '-' + t.l + ' (+' + t.diff + ')</div>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+
+        // Visual Qualifier Games
+        $('visualQualifierGamesArea').innerHTML = SAMPLE_QUALIFIERS.map(function (m) {
+          var tA = getTeam(m.a), tB = getTeam(m.b);
+          var isMine = m.a === myTeamId || m.b === myTeamId;
+          return '<div class="flex items-center justify-between gap-2 bg-[#07090e] border border-[#262f45] rounded-xl px-2.5 py-1.5 text-[11px] ' + (isMine ? 'my-team-row' : '') + '">' +
+            '<div class="min-w-0 flex-1 truncate">' +
+              '<span class="px-1.5 py-0.5 mr-1.5 rounded bg-[#38bdf8]/15 border border-[#38bdf8]/50 text-[#7dd3fc] text-[9px] font-black">CT ' + m.court + '</span>' +
+              '<span class="' + (m.a === myTeamId ? 'text-[#38bdf8] font-black' : 'text-white font-bold') + '">' + esc(tA.name) + '</span>' +
+              '<span class="text-slate-500 mx-1">vs</span>' +
+              '<span class="' + (m.b === myTeamId ? 'text-[#38bdf8] font-black' : 'text-white font-bold') + '">' + esc(tB.name) + '</span>' +
+            '</div>' +
+            '<span class="px-2 py-0.5 rounded bg-[#111520] border border-[#262f45] font-athletic text-base font-black text-[#fbbf24] shrink-0">' + m.sa + ' : ' + m.sb + '</span>' +
+          '</div>';
+        }).join('');
+
+        // Progress Bars
+        $('visualBarsArea').innerHTML = SAMPLE_TOURNEY_TEAMS.map(function (t) {
+          var pct = Math.round((t.w / 2) * 100);
+          var isMine = t.id === myTeamId;
+          var badge = t.status === 'QUALIFIED'
+            ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[8px] font-black uppercase">QUALIFIED</span>'
+            : '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/50 text-rose-300 text-[8px] font-black uppercase">ELIMINATED</span>';
+          return '<div class="space-y-0.5 px-2 py-1 rounded-lg bg-[#07090e]/60 ' + (isMine ? 'my-team-row' : '') + '">' +
+            '<div class="flex items-center justify-between text-[11px] font-bold gap-2">' +
+              '<span class="' + (isMine ? 'text-[#7dd3fc] font-black' : 'text-white') + ' truncate">' + esc(t.name) + (isMine ? ' <span class="my-team-badge">MY TEAM</span>' : '') + badge + '</span>' +
+              '<span class="text-[#fbbf24] shrink-0 text-[10px]">' + t.w + '-' + t.l + ' (' + (t.diff >= 0 ? '+' : '') + t.diff + ')</span>' +
+            '</div>' +
+            '<div class="w-full h-1.5 rounded-full bg-[#07090e] border border-[#262f45] overflow-hidden">' +
+              '<div class="h-full ' + (t.status === 'QUALIFIED' ? 'bg-gradient-to-r from-[#ff6b00] to-[#fbbf24]' : 'bg-rose-500/60') + '" style="width:' + Math.max(8, pct) + '%"></div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        renderBracketTree();
+      }
+
+      function renderBracketTree() {
+        var box = $('bracketsTreeView');
+        if (!box) return;
+        var b1Mine = myTeamId === 't1' || myTeamId === 't4';
+        var b2Mine = myTeamId === 't2' || myTeamId === 't3';
+        var b3Mine = myTeamId === 't1' || myTeamId === 't2';
+        box.innerHTML =
+          '<svg width="640" height="190" viewBox="0 0 640 190" class="block">' +
+            '<text x="95" y="16" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="900">SEMIFINALS</text>' +
+            '<text x="315" y="16" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="900">FINAL (BEST OF 3)</text>' +
+            '<text x="535" y="16" text-anchor="middle" fill="#ff6b00" font-size="10" font-weight="900">CHAMPION</text>' +
+            '<path d="M 180 62 H 206 V 104 H 230" fill="none" stroke="#ff6b00" stroke-width="2.2"/>' +
+            '<path d="M 180 144 H 206 V 104 H 230" fill="none" stroke="#ff6b00" stroke-width="2.2"/>' +
+            '<path d="M 400 104 H 450" fill="none" stroke="#334155" stroke-width="1.8"/>' +
+            // Semi 1
+            '<g><rect x="10" y="34" width="170" height="56" rx="8" fill="#111520" stroke="' + (b1Mine ? '#38bdf8' : '#ff6b00') + '" stroke-width="' + (b1Mine ? '2.4' : '1.4') + '"' + (b1Mine ? ' class="ltr-box-mine"' : '') + '/>' +
+            '<line x1="10" y1="62" x2="180" y2="62" stroke="#262f45"/>' +
+            '<text x="18" y="52" fill="' + (myTeamId === 't1' ? '#38bdf8' : '#34d399') + '" font-size="10.5" font-weight="800">#1 Blocked Loose</text><text x="172" y="52" text-anchor="end" fill="#fbbf24" font-size="11" font-weight="900">21</text>' +
+            '<text x="18" y="79" fill="' + (myTeamId === 't4' ? '#38bdf8' : '#f3f4f6') + '" font-size="10.5" font-weight="700">#4 Block Party</text><text x="172" y="79" text-anchor="end" fill="#fbbf24" font-size="11" font-weight="900">15</text></g>' +
+            // Semi 2
+            '<g><rect x="10" y="116" width="170" height="56" rx="8" fill="#111520" stroke="' + (b2Mine ? '#38bdf8' : '#ff6b00') + '" stroke-width="' + (b2Mine ? '2.4' : '1.4') + '"' + (b2Mine ? ' class="ltr-box-mine"' : '') + '/>' +
+            '<line x1="10" y1="144" x2="180" y2="144" stroke="#262f45"/>' +
+            '<text x="18" y="134" fill="' + (myTeamId === 't2' ? '#38bdf8' : '#34d399') + '" font-size="10.5" font-weight="800">#2 Ace Ventura</text><text x="172" y="134" text-anchor="end" fill="#fbbf24" font-size="11" font-weight="900">21</text>' +
+            '<text x="18" y="161" fill="' + (myTeamId === 't3' ? '#38bdf8' : '#f3f4f6') + '" font-size="10.5" font-weight="700">#3 Net Ninjas</text><text x="172" y="161" text-anchor="end" fill="#fbbf24" font-size="11" font-weight="900">18</text></g>' +
+            // Final
+            '<g><rect x="230" y="76" width="170" height="56" rx="8" fill="#111520" stroke="' + (b3Mine ? '#38bdf8' : '#fbbf24') + '" stroke-width="' + (b3Mine ? '2.4' : '1.6') + '"' + (b3Mine ? ' class="ltr-box-mine"' : '') + '/>' +
+            '<line x1="230" y1="104" x2="400" y2="104" stroke="#262f45"/>' +
+            '<text x="238" y="94" fill="' + (myTeamId === 't1' ? '#38bdf8' : '#f3f4f6') + '" font-size="10.5" font-weight="800">#1 Blocked Loose</text>' +
+            '<text x="238" y="121" fill="' + (myTeamId === 't2' ? '#38bdf8' : '#f3f4f6') + '" font-size="10.5" font-weight="800">#2 Ace Ventura</text></g>' +
+            // Champion Slot (Blank)
+            '<g><rect x="450" y="76" width="170" height="56" rx="10" fill="#171d2c" stroke="#fbbf24" stroke-width="2"/>' +
+            '<text x="535" y="98" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="900">🏆 CHAMPION</text>' +
+            '<text x="535" y="116" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700">TBD</text></g>' +
+          '</svg>';
+      }
+
+      // Guided Tour Controls
+      function renderTourStep() {
+        var s = TOUR_STEPS[tourStep];
+        if (!s) return;
+        switchTab(s.tab);
+        if (s.tsub) switchTourneySub(s.tsub);
+        $('tourStepBadge').innerHTML = '<span>' + esc(s.badge) + '</span>';
+        $('tourEmoji').textContent = s.emoji;
+        $('tourTitle').textContent = s.title;
+        $('tourBody').textContent = s.body;
+        $('tourDots').innerHTML = TOUR_STEPS.map(function (_, i) {
+          return '<span class="w-2.5 h-2.5 rounded-full ' + (i === tourStep ? 'bg-[#ff6b00] scale-110' : 'bg-[#2d3752]') + ' transition"></span>';
+        }).join('');
+        $('tourBackBtn').disabled = tourStep === 0;
+        $('tourBackBtn').classList.toggle('opacity-40', tourStep === 0);
+        $('tourNextBtn').textContent = tourStep === TOUR_STEPS.length - 1 ? 'Finish Tour' : 'Next';
+      }
+      function openTour() { tourStep = 0; renderTourStep(); $('tourModal').classList.remove('hidden'); }
+      function closeTour() { $('tourModal').classList.add('hidden'); }
+
+      // Win / Tough Set Previews
+      function previewWin() {
+        var picked = getTeam(myTeamId);
+        $('victoryTeamName').textContent = picked ? picked.name : 'Blocked Loose';
+        var box = $('confettiContainer');
+        box.innerHTML = '';
+        var colors = ['#ff6b00', '#fbbf24', '#38bdf8', '#34d399', '#ffffff', '#f43f5e'];
+        for (var i = 0; i < 48; i++) {
+          var p = document.createElement('div');
+          p.className = 'confetti-piece';
+          p.style.left = Math.round(Math.random() * 100) + 'vw';
+          p.style.backgroundColor = colors[i % colors.length];
+          p.style.animationDuration = (1.8 + Math.random() * 1.4).toFixed(2) + 's';
+          p.style.animationDelay = (Math.random() * 0.45).toFixed(2) + 's';
+          box.appendChild(p);
+        }
+        $('victoryOverlay').classList.remove('hidden');
+        clearTimeout(victoryTimer);
+        victoryTimer = setTimeout(function () { $('victoryOverlay').classList.add('hidden'); box.innerHTML = ''; }, 3200);
+      }
+      function previewLoss() {
+        var picked = getTeam(myTeamId);
+        $('defeatTeamName').textContent = picked ? picked.name : 'Blocked Loose';
+        var box = $('emberContainer');
+        box.innerHTML = '';
+        [{ left: '28vw', bottom: '28vh', delay: '0s', bg: '#f43f5e' },
+         { left: '54vw', bottom: '22vh', delay: '0.25s', bg: '#64748b' },
+         { left: '70vw', bottom: '30vh', delay: '0.5s', bg: '#fb7185' }].forEach(function (sp) {
+          var d = document.createElement('div');
+          d.className = 'ember-dot';
+          d.style.left = sp.left; d.style.bottom = sp.bottom;
+          d.style.backgroundColor = sp.bg; d.style.animationDelay = sp.delay;
+          box.appendChild(d);
+        });
+        $('defeatOverlay').classList.remove('hidden');
+        clearTimeout(defeatTimer);
+        defeatTimer = setTimeout(function () { $('defeatOverlay').classList.add('hidden'); box.innerHTML = ''; }, 2600);
+      }
+
+      function init() {
+        renderCheckin();
+        renderRecTeams();
+        renderTournament();
+
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+        });
+        document.querySelectorAll('.tsub-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () { switchTourneySub(btn.getAttribute('data-tsub')); });
+        });
+        $('checkinSearch').addEventListener('input', renderCheckin);
+        document.querySelectorAll('.checkin-filter-chip').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkinFilter = btn.getAttribute('data-filter');
+            document.querySelectorAll('.checkin-filter-chip').forEach(function (b) {
+              var a = b === btn;
+              b.className = 'checkin-filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs ' + (a ? 'font-extrabold bg-[#ff6b00] text-[#07090e]' : 'font-bold bg-[#111520] border border-[#262f45] text-slate-300');
+            });
+            renderCheckin();
+          });
+        });
+        $('checkinList').addEventListener('click', function (ev) {
+          if (ev.target.closest('.demo-ci-row')) showToast('Demo Mode — Check-in is locked for viewers.');
+        });
+        $('bracketMatchesArea').addEventListener('click', function (ev) {
+          if (ev.target.closest('.demo-lock-btn')) showToast('Demo Mode — Scores are read-only in this guide.');
+        });
+        $('myTeamSelect').addEventListener('change', function () {
+          myTeamId = $('myTeamSelect').value;
+          renderTournament();
+          triggerMyTeamFlash();
+        });
+
+        $('startTourBtn').addEventListener('click', openTour);
+        $('guideStartTourBtn').addEventListener('click', openTour);
+        $('tourSkipBtn').addEventListener('click', closeTour);
+        $('tourBackBtn').addEventListener('click', function () { if (tourStep > 0) { tourStep--; renderTourStep(); } });
+        $('tourNextBtn').addEventListener('click', function () {
+          if (tourStep < TOUR_STEPS.length - 1) { tourStep++; renderTourStep(); }
+          else { closeTour(); showToast('Tour complete — enjoy exploring!'); }
+        });
+
+        $('previewWinBtn').addEventListener('click', previewWin);
+        $('previewLossBtn').addEventListener('click', previewLoss);
+        $('victoryOverlay').addEventListener('click', function () { $('victoryOverlay').classList.add('hidden'); $('confettiContainer').innerHTML = ''; clearTimeout(victoryTimer); });
+        $('defeatOverlay').addEventListener('click', function () { $('defeatOverlay').classList.add('hidden'); $('emberContainer').innerHTML = ''; clearTimeout(defeatTimer); });
+        $('defeatStandingsBtn').addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          $('defeatOverlay').classList.add('hidden');
+          switchTab('tournament');
+          switchTourneySub('visual');
+        });
+
+        openTour();
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
